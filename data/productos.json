@@ -1,0 +1,62 @@
+[
+  {
+    "id": 1,
+    "nombre": "Silla de Caoba",
+    "categoria": "sillas",
+    "precio": 999,
+    "envioGratis": false,
+    "descripcion": "Silla elaborada en madera de caoba.",
+    "modelo": "./modelos/silla1.gltf",
+    "oferta": false,
+    "nuevo": true,
+    "vendidos": 15
+  },
+  {
+    "id": 2,
+    "nombre": "Banquilla de Pino",
+    "categoria": "bancas",
+    "precio": 499,
+    "envioGratis": false,
+    "descripcion": "Banquilla elaborada con madera de pino.",
+    "modelo": "./modelos/banquilla1.gltf",
+    "oferta": true,
+    "nuevo": false,
+    "vendidos": 16
+  },
+  {
+    "id": 3,
+    "nombre": "Mesita de Caoba",
+    "categoria": "mesas",
+    "precio": 599,
+    "envioGratis": false,
+    "descripcion": "Mesita elaborada con madera de caoba.",
+    "modelo": "./modelos/mesita1.gltf",
+    "oferta": true,
+    "nuevo": true,
+    "vendidos": 3
+  },
+  {
+    "id": 4,
+    "nombre": "Escritorio de Caoba con Cristal",
+    "categoria": "escritorios",
+    "precio": 1500,
+    "envioGratis": true,
+    "descripcion": "Escritorio elaborado con madera de caoba y cristal bakara",
+    "modelo": "./modelos/escritorio1.gltf",
+    "oferta": false,
+    "nuevo": true,
+    "vendidos": 0
+  },
+  {
+    "id": 5,
+    "nombre": "Librero de Pino",
+    "categoria": "libreros",
+    "precio": 300,
+    "envioGratis": false,
+    "descripcion": "Librero elaborado con madera de pino.",
+    "modelo": "./modelos/librero1.gltf",
+    "oferta": true,
+    "nuevo": false,
+    "vendidos": 3
+  }
+]

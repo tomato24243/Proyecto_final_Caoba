@@ -1,0 +1,387 @@
+{
+  "accessors": [
+    {
+      "name": "INDEX",
+      "bufferView": 0,
+      "componentType": 5125,
+      "type": "SCALAR",
+      "count": 36
+    },
+    {
+      "name": "POSITION",
+      "bufferView": 1,
+      "componentType": 5126,
+      "type": "VEC3",
+      "count": 24
+    },
+    {
+      "name": "NORMAL",
+      "bufferView": 2,
+      "componentType": 5126,
+      "type": "VEC3",
+      "count": 24
+    },
+    {
+      "name": "TEXCOORD_0",
+      "bufferView": 3,
+      "componentType": 5126,
+      "type": "VEC2",
+      "count": 24
+    },
+    {
+      "name": "COLOR_0",
+      "bufferView": 4,
+      "componentType": 5121,
+      "type": "VEC4",
+      "normalized": true,
+      "count": 24
+    },
+    {
+      "name": "COLOR_0",
+      "bufferView": 5,
+      "componentType": 5121,
+      "type": "VEC4",
+      "normalized": true,
+      "count": 24
+    }
+  ],
+  "asset": {
+    "generator": "Roblox Export",
+    "version": "2.0",
+    "min_version": "2.0"
+  },
+  "bufferViews": [
+    {
+      "name": "INDEX",
+      "buffer": 0,
+      "byteLength": 144
+    },
+    {
+      "name": "POSITION",
+      "buffer": 1,
+      "byteLength": 288
+    },
+    {
+      "name": "NORMAL",
+      "buffer": 2,
+      "byteLength": 288
+    },
+    {
+      "name": "TEXCOORD_0",
+      "buffer": 3,
+      "byteLength": 192
+    },
+    {
+      "name": "COLOR_0",
+      "buffer": 4,
+      "byteLength": 96
+    },
+    {
+      "name": "COLOR_0",
+      "buffer": 5,
+      "byteLength": 96
+    }
+  ],
+  "buffers": [
+    {
+      "name": "INDEX",
+      "uri": "data:application/octet-stream;base64,AAAAAAEAAAACAAAAAgAAAAMAAAAAAAAABAAAAAUAAAAGAAAABgAAAAcAAAAEAAAACAAAAAkAAAAKAAAACgAAAAsAAAAIAAAADAAAAA0AAAAOAAAADgAAAA8AAAAMAAAAEAAAABEAAAASAAAAEgAAABMAAAAQAAAAFAAAABUAAAAWAAAAFgAAABcAAAAUAAAA",
+      "byteLength": 144
+    },
+    {
+      "name": "POSITION",
+      "uri": "data:application/octet-stream;base64,AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAA/AAAAPwAAAL8AAAC/AAAAPwAAAD8AAAC/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAvwAAAL8AAAA/AAAAPwAAAL8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAPwAAAD8AAAC/AAAAPwAAAL8AAAC/AAAAvwAAAL8AAAC/",
+      "byteLength": 288
+    },
+    {
+      "name": "NORMAL",
+      "uri": "data:application/octet-stream;base64,AACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/",
+      "byteLength": 288
+    },
+    {
+      "name": "TEXCOORD_0",
+      "uri": "data:application/octet-stream;base64,AAAAAAAAAAAAAIA/AAAAAAAAgD8AAIA/AAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAACAPwAAgD8AAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAgD8AAIA/AAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAACAPwAAgD8AAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAAAAAAIA/",
+      "byteLength": 192
+    },
+    {
+      "name": "COLOR_0",
+      "uri": "data:application/octet-stream;base64,qqp//6qqf/+qqn//qqp//6qqf/+qqn//qqp//6qqf/+qqn//qqp//6qqf/+qqn//qqp//6qqf/+qqn//qqp//6qqf/+qqn//qqp//6qqf/+qqn//qqp//6qqf/+qqn//",
+      "byteLength": 96
+    },
+    {
+      "name": "COLOR_0",
+      "uri": "data:application/octet-stream;base64,YmJJ/2JiSf9iYkn/YmJJ/2JiSf9iYkn/YmJJ/2JiSf9iYkn/YmJJ/2JiSf9iYkn/YmJJ/2JiSf9iYkn/YmJJ/2JiSf9iYkn/YmJJ/2JiSf9iYkn/YmJJ/2JiSf9iYkn/",
+      "byteLength": 96
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Part",
+      "primitives": [
+        {
+          "indices": 0,
+          "material": 0,
+          "attributes": {
+            "POSITION": 1,
+            "NORMAL": 2,
+            "TEXCOORD_0": 3,
+            "COLOR_0": 4
+          }
+        }
+      ]
+    },
+    {
+      "name": "Part",
+      "primitives": [
+        {
+          "indices": 0,
+          "material": 1,
+          "attributes": {
+            "POSITION": 1,
+            "NORMAL": 2,
+            "TEXCOORD_0": 3,
+            "COLOR_0": 5
+          }
+        }
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [0.666666687, 0.666666687, 0.498039216, 1]
+      }
+    },
+    {
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [0.384313732, 0.384313732, 0.286274523, 1]
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "children": [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26 ],
+      "name": "Mesita",
+      "translation": [38.8999939, 7.20000315, 76.9000015],
+      "extras": {"RobloxInstanceType":"Model","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f00008be2"}
+    },
+    {
+      "children": [ ],
+      "mesh": 0,
+      "name": "Part",
+      "translation": [-6.20000839, -4.10000277, 7.62939453e-06],
+      "rotation": [0, 0.707106769, 0, 0.707106769],
+      "scale": [11, 1, 1.3999939],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f00008229","Shape":"Block","Material":"wood","Color":"(170, 170, 127)","Transparency":0,"Anchored":false}
+    },
+    {
+      "children": [ ],
+      "mesh": 1,
+      "name": "Part",
+      "translation": [3.81469727e-06, 6.80000448, 4.40000153],
+      "scale": [11, 0.799999952, 0.999993801],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f00008a81","Shape":"Block","Material":"wood","Color":"(98, 98, 73)","Transparency":0,"Anchored":false}
+    },
+    {
+      "children": [ ],
+      "mesh": 1,
+      "name": "Part",
+      "translation": [3.81469727e-06, -4.00000286, -5.19998932],
+      "scale": [11, 0.799999952, 0.999993801],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f00008961","Shape":"Block","Material":"wood","Color":"(98, 98, 73)","Transparency":0,"Anchored":false}
+    },
+    {
+      "children": [ ],
+      "mesh": 1,
+      "name": "Part",
+      "translation": [3.81469727e-06, -4.00000286, -3.59999084],
+      "scale": [11, 0.799999952, 0.999993801],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f000088d0","Shape":"Block","Material":"wood","Color":"(98, 98, 73)","Transparency":0,"Anchored":false}
+    },
+    {
+      "children": [ ],
+      "mesh": 1,
+      "name": "Part",
+      "translation": [3.81469727e-06, -4.00000286, -1.99999237],
+      "scale": [11, 0.799999952, 0.999993801],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f00008845","Shape":"Block","Material":"wood","Color":"(98, 98, 73)","Transparency":0,"Anchored":false}
+    },
+    {
+      "children": [ ],
+      "mesh": 1,
+      "name": "Part",
+      "translation": [3.81469727e-06, -4.00000286, -0.399993896],
+      "scale": [11, 0.799999952, 0.999993801],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f000087bf","Shape":"Block","Material":"wood","Color":"(98, 98, 73)","Transparency":0,"Anchored":false}
+    },
+    {
+      "children": [ ],
+      "mesh": 1,
+      "name": "Part",
+      "translation": [3.81469727e-06, -4.00000286, 1.20000458],
+      "scale": [11, 0.799999952, 0.999993801],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f0000873e","Shape":"Block","Material":"wood","Color":"(98, 98, 73)","Transparency":0,"Anchored":false}
+    },
+    {
+      "children": [ ],
+      "mesh": 1,
+      "name": "Part",
+      "translation": [3.81469727e-06, -4.00000286, 2.80000305],
+      "scale": [11, 0.799999952, 0.999993801],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f00008694","Shape":"Block","Material":"wood","Color":"(98, 98, 73)","Transparency":0,"Anchored":false}
+    },
+    {
+      "children": [ ],
+      "mesh": 1,
+      "name": "Part",
+      "translation": [3.81469727e-06, -4.00000286, 4.40000153],
+      "scale": [11, 0.799999952, 0.999993801],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f00008518","Shape":"Block","Material":"wood","Color":"(98, 98, 73)","Transparency":0,"Anchored":false}
+    },
+    {
+      "children": [ ],
+      "mesh": 0,
+      "name": "Part",
+      "translation": [3.81469727e-06, 6.69998503, 6.20000458],
+      "scale": [11, 1, 1.3999939],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f0000835f","Shape":"Block","Material":"wood","Color":"(170, 170, 127)","Transparency":0,"Anchored":false}
+    },
+    {
+      "children": [ ],
+      "mesh": 0,
+      "name": "Part",
+      "translation": [3.81469727e-06, -4.10000277, -6.20001221],
+      "scale": [11, 1, 1.3999939],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f00007a14","Shape":"Block","Material":"wood","Color":"(170, 170, 127)","Transparency":0,"Anchored":false}
+    },
+    {
+      "children": [ ],
+      "mesh": 0,
+      "name": "Part",
+      "translation": [3.81469727e-06, -4.10000277, 6.20000458],
+      "scale": [11, 1, 1.3999939],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f0000759b","Shape":"Block","Material":"wood","Color":"(170, 170, 127)","Transparency":0,"Anchored":false}
+    },
+    {
+      "children": [ ],
+      "mesh": 0,
+      "name": "Part",
+      "translation": [-6.19999695, -2.86102295e-06, 6.20000458],
+      "scale": [1.39999962, 14.4000025, 1.39999986],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f0000751e","Shape":"Block","Material":"wood","Color":"(170, 170, 127)","Transparency":0,"Anchored":false}
+    },
+    {
+      "children": [ ],
+      "mesh": 0,
+      "name": "Part",
+      "translation": [-6.19999695, -2.86102295e-06, -6.19999695],
+      "scale": [1.39999962, 14.4000025, 1.39999986],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f0000751d","Shape":"Block","Material":"wood","Color":"(170, 170, 127)","Transparency":0,"Anchored":false}
+    },
+    {
+      "children": [ ],
+      "mesh": 1,
+      "name": "Part",
+      "translation": [3.81469727e-06, 6.80000448, 2.80000305],
+      "scale": [11, 0.799999952, 0.999993801],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f00008a82","Shape":"Block","Material":"wood","Color":"(98, 98, 73)","Transparency":0,"Anchored":false}
+    },
+    {
+      "children": [ ],
+      "mesh": 0,
+      "name": "Part",
+      "translation": [-6.20000839, 6.69998503, 7.62939453e-06],
+      "rotation": [0, 0.707106769, 0, 0.707106769],
+      "scale": [11, 1, 1.3999939],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f00008360","Shape":"Block","Material":"wood","Color":"(170, 170, 127)","Transparency":0,"Anchored":false}
+    },
+    {
+      "children": [ ],
+      "mesh": 0,
+      "name": "Part",
+      "translation": [6.20000458, -2.86102295e-06, 6.20000458],
+      "scale": [1.39999962, 14.4000025, 1.39999986],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f00007466","Shape":"Block","Material":"wood","Color":"(170, 170, 127)","Transparency":0,"Anchored":false}
+    },
+    {
+      "children": [ ],
+      "mesh": 1,
+      "name": "Part",
+      "translation": [3.81469727e-06, 6.80000448, -0.399993896],
+      "scale": [11, 0.799999952, 0.999993801],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f00008a84","Shape":"Block","Material":"wood","Color":"(98, 98, 73)","Transparency":0,"Anchored":false}
+    },
+    {
+      "children": [ ],
+      "mesh": 1,
+      "name": "Part",
+      "translation": [3.81469727e-06, 6.80000448, 1.20000458],
+      "scale": [11, 0.799999952, 0.999993801],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f00008a83","Shape":"Block","Material":"wood","Color":"(98, 98, 73)","Transparency":0,"Anchored":false}
+    },
+    {
+      "children": [ ],
+      "mesh": 0,
+      "name": "Part",
+      "translation": [6.1999855, 6.69998503, 7.62939453e-06],
+      "rotation": [0, 0.707106769, 0, 0.707106769],
+      "scale": [11, 1, 1.3999939],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f0000835e","Shape":"Block","Material":"wood","Color":"(170, 170, 127)","Transparency":0,"Anchored":false}
+    },
+    {
+      "children": [ ],
+      "mesh": 0,
+      "name": "Part",
+      "translation": [6.1999855, -4.10000277, 7.62939453e-06],
+      "rotation": [0, 0.707106769, 0, 0.707106769],
+      "scale": [11, 1, 1.3999939],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f00007bef","Shape":"Block","Material":"wood","Color":"(170, 170, 127)","Transparency":0,"Anchored":false}
+    },
+    {
+      "children": [ ],
+      "mesh": 1,
+      "name": "Part",
+      "translation": [3.81469727e-06, 6.80000448, -3.59999084],
+      "scale": [11, 0.799999952, 0.999993801],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f00008a86","Shape":"Block","Material":"wood","Color":"(98, 98, 73)","Transparency":0,"Anchored":false}
+    },
+    {
+      "children": [ ],
+      "mesh": 1,
+      "name": "Part",
+      "translation": [3.81469727e-06, 6.80000448, -1.99999237],
+      "scale": [11, 0.799999952, 0.999993801],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f00008a85","Shape":"Block","Material":"wood","Color":"(98, 98, 73)","Transparency":0,"Anchored":false}
+    },
+    {
+      "children": [ ],
+      "mesh": 0,
+      "name": "Part",
+      "translation": [6.20000458, -2.86102295e-06, -6.19999695],
+      "scale": [1.39999962, 14.4000025, 1.39999986],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f00007266","Shape":"Block","Material":"wood","Color":"(170, 170, 127)","Transparency":0,"Anchored":false}
+    },
+    {
+      "children": [ ],
+      "mesh": 1,
+      "name": "Part",
+      "translation": [3.81469727e-06, 6.80000448, -5.19998932],
+      "scale": [11, 0.799999952, 0.999993801],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f00008a87","Shape":"Block","Material":"wood","Color":"(98, 98, 73)","Transparency":0,"Anchored":false}
+    },
+    {
+      "children": [ ],
+      "mesh": 0,
+      "name": "Part",
+      "translation": [3.81469727e-06, 6.69998503, -6.20001221],
+      "scale": [11, 1, 1.3999939],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f0000835d","Shape":"Block","Material":"wood","Color":"(170, 170, 127)","Transparency":0,"Anchored":false}
+    }
+  ],
+  "scenes": [
+    {
+      "nodes": [ 0 ]
+    }
+  ]
+}
+

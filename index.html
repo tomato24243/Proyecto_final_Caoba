@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caoba</title>
+    <link rel="stylesheet" href="./styles/styles.css">
+    <script src="./js/app.js" defer></script>
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+</head>
+<body>
+
+    <header class="encabezado">
+        <div class="barra-principal">
+            <a class="logo" href="index.html">Caoba</a>
+            <form class="formulario-busqueda" id="form-busqueda" role="search">
+                <label for="busqueda" class="solo-lectores">Buscar productos</label>
+                <input type="search" id="busqueda" name="q" placeholder="Buscar muebles..." maxlength="60">
+                <button type="submit">Buscar</button>
+            </form>
+
+            <div class="acciones-usuario">
+                <a href="pagina.html#perfil" id="enlace-perfil">Perfil</a>
+                <a href="#" id="enlace-carrito">Carrito (<span id="contador-carrito">0</span>)</a>
+            </div>
+        </div>
+
+        <nav class="menu-categorias" aria-label="Secciones de la tienda">
+            <a href="index.html">Categorías</a>
+            <a href="pagina.html#ofertas">Ofertas</a>
+            <a href="pagina.html#vendidos">Más vendidos</a>
+            <a href="pagina.html#nuevos">Nuevos ingresos</a>
+            <a href="pagina.html#pedidos">Pedidos</a>
+            <a href="pagina.html#ayuda">Ayuda</a>
+        </nav>
+    </header>
+
+    <main>
+        
+        <section class="banner-principal" aria-label="Promoción principal">
+            <img src="./img/banner.jpg" alt="Promoción de muebles Caoba">
+        </section>
+
+        <div class="contenido-principal">
+            <aside class="filtros">
+                <h2>Filtros</h2>
+                <form id="form-filtros">
+                    <fieldset>
+                        <legend>Categorías</legend>
+                        <label><input type="checkbox" name="categoria" value="escritorios"> Escritorios</label>
+                        <label><input type="checkbox" name="categoria" value="sillas"> Sillas</label>
+                        <label><input type="checkbox" name="categoria" value="mesas"> Mesas</label>
+                        <label><input type="checkbox" name="categoria" value="libreros"> Libreros</label>
+                        <label><input type="checkbox" name="categoria" value="bancas">Bancas</label>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>Precio</legend>
+                        <label>Mínimo <input type="number" id="precio-min" min="0"></label>
+                        <label>Máximo <input type="number" id="precio-max" min="0"></label>
+                    </fieldset>
+
+                    <button type="submit">Aplicar filtros</button>
+                    <button type="reset">Limpiar filtros</button>
+
+                </form>
+            </aside>
+
+
+            <section class="catalogo">
+                
+                <header class="catalogo-header">
+                    <h1>Productos destacados</h1>
+
+                    <label for="orden">Ordenar por</label>
+                    <select id="orden">
+                        <option value="relevantes">Más relevantes</option>
+                        <option value="precio-asc">Menor precio</option>
+                        <option value="precio-desc">Mayor precio</option>
+                        <option value="vendidos">Más vendidos</option>
+                    </select>
+                </header>
+
+                <p id="sin-resultados" hidden>No hay productos con esos filtros. Prueba limpiarlos.</p>
+
+                <div id="contenedor-productos" class="productos-grid">
+                    
+                    <article class="producto" data-id="1" data-categoria="escritorios" data-precio="4999">
+                        <img src="./img/producto1.jpg" alt="Escritorio de Caoba" loading="lazy">
+
+                        <div class="producto-info">
+                            <h3 class="producto-titulo">Escritorio de Caoba</h3>
+                            <p class="producto-descripcion">Escritorio elaborado en madera de caoba.</p>
+                            <span class="producto-precio">$4,999.00</span>
+                            <span class="producto-envio">Envío gratis</span>
+
+                            <button type="button" class="boton-agregar">Agregar al carrito</button>
+                        </div>
+                    </article>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="pie-simple">
+        <nav aria-label="Enlaces del pie">
+            <a href="pagina.html#quienes">¿Quiénes somos?</a>
+            <a href="pagina.html#historia">Nuestra historia</a>
+            <a href="pagina.html#trabaja">Trabaja con nosotros</a>
+            <a href="pagina.html#estado">Estado del pedido</a>
+            <a href="pagina.html#pagos">Métodos de pago</a>
+            <a href="pagina.html#preguntas">Preguntas frecuentes</a>
+            <a href="pagina.html#contacto">Contáctanos</a>
+        </nav>
+
+        <p>&copy; 2026 Caoba. Todos los derechos reservados.</p>
+    </footer>
+</body>
+</html>

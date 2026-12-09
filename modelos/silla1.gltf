@@ -1,0 +1,315 @@
+{
+  "accessors": [
+    {
+      "name": "INDEX",
+      "bufferView": 0,
+      "componentType": 5125,
+      "type": "SCALAR",
+      "count": 36
+    },
+    {
+      "name": "POSITION",
+      "bufferView": 1,
+      "componentType": 5126,
+      "type": "VEC3",
+      "count": 24
+    },
+    {
+      "name": "NORMAL",
+      "bufferView": 2,
+      "componentType": 5126,
+      "type": "VEC3",
+      "count": 24
+    },
+    {
+      "name": "TEXCOORD_0",
+      "bufferView": 3,
+      "componentType": 5126,
+      "type": "VEC2",
+      "count": 24
+    },
+    {
+      "name": "COLOR_0",
+      "bufferView": 4,
+      "componentType": 5121,
+      "type": "VEC4",
+      "normalized": true,
+      "count": 24
+    }
+  ],
+  "asset": {
+    "generator": "Roblox Export",
+    "version": "2.0",
+    "min_version": "2.0"
+  },
+  "bufferViews": [
+    {
+      "name": "INDEX",
+      "buffer": 0,
+      "byteLength": 144
+    },
+    {
+      "name": "POSITION",
+      "buffer": 1,
+      "byteLength": 288
+    },
+    {
+      "name": "NORMAL",
+      "buffer": 2,
+      "byteLength": 288
+    },
+    {
+      "name": "TEXCOORD_0",
+      "buffer": 3,
+      "byteLength": 192
+    },
+    {
+      "name": "COLOR_0",
+      "buffer": 4,
+      "byteLength": 96
+    }
+  ],
+  "buffers": [
+    {
+      "name": "INDEX",
+      "uri": "data:application/octet-stream;base64,AAAAAAEAAAACAAAAAgAAAAMAAAAAAAAABAAAAAUAAAAGAAAABgAAAAcAAAAEAAAACAAAAAkAAAAKAAAACgAAAAsAAAAIAAAADAAAAA0AAAAOAAAADgAAAA8AAAAMAAAAEAAAABEAAAASAAAAEgAAABMAAAAQAAAAFAAAABUAAAAWAAAAFgAAABcAAAAUAAAA",
+      "byteLength": 144
+    },
+    {
+      "name": "POSITION",
+      "uri": "data:application/octet-stream;base64,AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAA/AAAAPwAAAL8AAAC/AAAAPwAAAD8AAAC/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAvwAAAL8AAAA/AAAAPwAAAL8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAPwAAAD8AAAC/AAAAPwAAAL8AAAC/AAAAvwAAAL8AAAC/",
+      "byteLength": 288
+    },
+    {
+      "name": "NORMAL",
+      "uri": "data:application/octet-stream;base64,AACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/",
+      "byteLength": 288
+    },
+    {
+      "name": "TEXCOORD_0",
+      "uri": "data:application/octet-stream;base64,AAAAAAAAAAAAAIA/AAAAAAAAgD8AAIA/AAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAACAPwAAgD8AAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAgD8AAIA/AAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAACAPwAAgD8AAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAAAAAAIA/",
+      "byteLength": 192
+    },
+    {
+      "name": "COLOR_0",
+      "uri": "data:application/octet-stream;base64,7tCd/+7Qnf/u0J3/7tCd/+7Qnf/u0J3/7tCd/+7Qnf/u0J3/7tCd/+7Qnf/u0J3/7tCd/+7Qnf/u0J3/7tCd/+7Qnf/u0J3/7tCd/+7Qnf/u0J3/7tCd/+7Qnf/u0J3/",
+      "byteLength": 96
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Part",
+      "primitives": [
+        {
+          "indices": 0,
+          "material": 0,
+          "attributes": {
+            "POSITION": 1,
+            "NORMAL": 2,
+            "TEXCOORD_0": 3,
+            "COLOR_0": 4
+          }
+        }
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [0.933333337, 0.815686285, 0.615686297, 1]
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "children": [ 1, 2, 3, 4, 5, 6, 7, 14, 15, 16 ],
+      "name": "Silla",
+      "translation": [33.1494026, 9.12605476, -19.6999969],
+      "extras": {"RobloxInstanceType":"Model","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f00004aa3"}
+    },
+    {
+      "children": [ ],
+      "mesh": 0,
+      "name": "Part",
+      "translation": [-6.03934097, 3.54620743, -7.00000191],
+      "scale": [1.77987552, 2.34321141, 1],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f000033fb","Shape":"Block","Material":"woodplanks","Color":"(238, 208, 157)","Transparency":0,"Anchored":true}
+    },
+    {
+      "children": [ ],
+      "mesh": 0,
+      "name": "Part",
+      "translation": [7.73512268, 5.39907169, 0],
+      "rotation": [0, 0, 0.573576391, 0.819152057],
+      "scale": [7.60000038, 1, 13.0000019],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f0000392f","Shape":"Block","Material":"woodplanks","Color":"(238, 208, 157)","Transparency":0,"Anchored":true}
+    },
+    {
+      "children": [ ],
+      "mesh": 0,
+      "name": "Part",
+      "translation": [0.370723724, 5.01781368, 7.00000095],
+      "scale": [14.6000004, 0.599999905, 1.00000012],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f0000389d","Shape":"Block","Material":"woodplanks","Color":"(238, 208, 157)","Transparency":0,"Anchored":true}
+    },
+    {
+      "children": [ ],
+      "mesh": 0,
+      "name": "Part",
+      "translation": [0.370723724, 5.01781368, -7.00000191],
+      "scale": [14.6000004, 0.599999905, 1.00000012],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f00003474","Shape":"Block","Material":"woodplanks","Color":"(238, 208, 157)","Transparency":0,"Anchored":true}
+    },
+    {
+      "children": [ ],
+      "mesh": 0,
+      "name": "Part",
+      "translation": [4.88803101, 3.54620743, -7.00000191],
+      "scale": [1.77987552, 2.34321141, 1],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f000033fc","Shape":"Block","Material":"woodplanks","Color":"(238, 208, 157)","Transparency":0,"Anchored":true}
+    },
+    {
+      "children": [ ],
+      "mesh": 0,
+      "name": "Part",
+      "translation": [4.88803101, 3.54620743, 7.00000095],
+      "scale": [1.77987552, 2.34321141, 1],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f00003184","Shape":"Block","Material":"woodplanks","Color":"(238, 208, 157)","Transparency":0,"Anchored":true}
+    },
+    {
+      "children": [ 8, 11 ],
+      "name": "Patas izquierda",
+      "translation": [-0.95426178, -4.4672718, -7.00000191],
+      "rotation": [0, 0, 0.342020094, 0.939692616],
+      "extras": {"RobloxInstanceType":"Model","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f0000217a"}
+    },
+    {
+      "children": [ 9, 10 ],
+      "name": "Pata1",
+      "translation": [2.48802948, -0.152439117, 0],
+      "rotation": [-0.642787516, -0.766044438, -0, -0],
+      "extras": {"RobloxInstanceType":"Model","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f00001720"}
+    },
+    {
+      "children": [ ],
+      "mesh": 0,
+      "name": "Part",
+      "translation": [-7.71032524, 0, 0],
+      "rotation": [0, 0, 0.42261827, 0.906307817],
+      "scale": [2.4000001, 2.80000019, 0.999999881],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f00001722","Shape":"Block","Material":"woodplanks","Color":"(238, 208, 157)","Transparency":0,"Anchored":true}
+    },
+    {
+      "children": [ ],
+      "mesh": 0,
+      "name": "Part",
+      "translation": [0.754137039, 0.375068665, 0],
+      "scale": [17.6000023, 2.80000019, 0.999999881],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f00001721","Shape":"Block","Material":"woodplanks","Color":"(238, 208, 157)","Transparency":0,"Anchored":true}
+    },
+    {
+      "children": [ 12, 13 ],
+      "name": "Pata1",
+      "translation": [-1.90734863e-06, 1.935215, 0],
+      "rotation": [0, 0, 0, 0.99999994],
+      "extras": {"RobloxInstanceType":"Model","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f000016ff"}
+    },
+    {
+      "children": [ ],
+      "mesh": 0,
+      "name": "Part",
+      "translation": [-7.71032333, -1.90734863e-06, 0],
+      "rotation": [0, 0, 0.42261824, 0.906307757],
+      "scale": [2.4000001, 2.80000019, 0.999999881],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f00000d96","Shape":"Block","Material":"woodplanks","Color":"(238, 208, 157)","Transparency":0,"Anchored":true}
+    },
+    {
+      "children": [ ],
+      "mesh": 0,
+      "name": "Part",
+      "translation": [0.754135132, 0.375068665, 0],
+      "rotation": [0, 0, 0, 0.99999994],
+      "scale": [17.6000023, 2.80000019, 0.999999881],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f0000086c","Shape":"Block","Material":"woodplanks","Color":"(238, 208, 157)","Transparency":0,"Anchored":true}
+    },
+    {
+      "children": [ ],
+      "mesh": 0,
+      "name": "Part",
+      "translation": [-1.64940834, 0.217808723, 0],
+      "scale": [12.6000013, 1, 13.0000019],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f0000233f","Shape":"Block","Material":"woodplanks","Color":"(238, 208, 157)","Transparency":0,"Anchored":true}
+    },
+    {
+      "children": [ ],
+      "mesh": 0,
+      "name": "Part",
+      "translation": [-6.03934097, 3.54620743, 7.00000095],
+      "scale": [1.77987552, 2.34321141, 1],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f000026e1","Shape":"Block","Material":"woodplanks","Color":"(238, 208, 157)","Transparency":0,"Anchored":true}
+    },
+    {
+      "children": [ 17, 20 ],
+      "name": "Patas izquierda",
+      "translation": [-0.95426178, -4.4672718, 7.00000095],
+      "rotation": [0, 0, 0.342020094, 0.939692616],
+      "extras": {"RobloxInstanceType":"Model","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f00002208"}
+    },
+    {
+      "children": [ 18, 19 ],
+      "name": "Pata1",
+      "translation": [2.48802757, -0.15243721, 0],
+      "rotation": [-0.642787337, -0.766044438, -0, -0],
+      "extras": {"RobloxInstanceType":"Model","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f0000220c"}
+    },
+    {
+      "children": [ ],
+      "mesh": 0,
+      "name": "Part",
+      "translation": [-7.71032333, -1.90734863e-06, 0],
+      "rotation": [0, 0, 0.422618121, 0.906307697],
+      "scale": [2.4000001, 2.80000019, 0.999999881],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f0000220e","Shape":"Block","Material":"woodplanks","Color":"(238, 208, 157)","Transparency":0,"Anchored":true}
+    },
+    {
+      "children": [ ],
+      "mesh": 0,
+      "name": "Part",
+      "translation": [0.754133224, 0.375070572, 0],
+      "rotation": [0, 0, 0, 0.999999881],
+      "scale": [17.6000023, 2.80000019, 0.999999881],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f0000220d","Shape":"Block","Material":"woodplanks","Color":"(238, 208, 157)","Transparency":0,"Anchored":true}
+    },
+    {
+      "children": [ 21, 22 ],
+      "name": "Pata1",
+      "translation": [-1.90734863e-06, 1.935215, 0],
+      "rotation": [0, 0, 1.4901163e-08, 0.999999881],
+      "extras": {"RobloxInstanceType":"Model","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f00002209"}
+    },
+    {
+      "children": [ ],
+      "mesh": 0,
+      "name": "Part",
+      "translation": [-7.71032333, -9.53674316e-07, 0],
+      "rotation": [0, 0, 0.422618091, 0.906307697],
+      "scale": [2.4000001, 2.80000019, 0.999999881],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f0000220b","Shape":"Block","Material":"woodplanks","Color":"(238, 208, 157)","Transparency":0,"Anchored":true}
+    },
+    {
+      "children": [ ],
+      "mesh": 0,
+      "name": "Part",
+      "translation": [0.754133224, 0.375067711, 0],
+      "rotation": [0, 0, -2.98023295e-08, 0.999999821],
+      "scale": [17.6000023, 2.80000019, 0.999999881],
+      "extras": {"RobloxInstanceType":"Part","RobloxUniqueId":"09b549e2-6dc5-b523-0b29-147f0000220a","Shape":"Block","Material":"woodplanks","Color":"(238, 208, 157)","Transparency":0,"Anchored":true}
+    }
+  ],
+  "scenes": [
+    {
+      "nodes": [ 0 ]
+    }
+  ]
+}
+

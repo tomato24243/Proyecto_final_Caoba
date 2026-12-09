@@ -1,0 +1,46 @@
+.empujar {
+    margin-left: auto;
+}
+
+.pagina{
+    max-width: var(--ancho);
+    margin: 24px auto;
+    padding: 24px 16px;
+    min-height: 50vh;
+}
+
+.pagina h1{
+    font-size: 2.4rem;
+    margin-bottom: 16px;
+}
+
+.pagina h2, .pagina p, .pagina ul, .pagina details {
+    margin-bottom: 12px;
+}
+
+.pagina ul{
+    padding-left: 20px;
+}
+
+.pagina form{
+    display: grid;
+    gap: 10px;
+    max-width: 420px;
+    margin-bottom: 24px;
+    background: var(--blanco);
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.pagina input, .pagina textarea{
+    font: inherit;
+    padding: 10px;
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+}
+
+.pagina .producto model-viewer{
+    width: 100%;
+    height: 260px;
+}
+
