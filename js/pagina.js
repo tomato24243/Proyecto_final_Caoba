@@ -3,6 +3,8 @@ const contenido = document.getElementById('contenido');
 const pesos = new Intl.NumberFormat('es-MX', {style: 'currency', currency: 'MXN'});
 
 let productos = [];
+const admin_correo = 'admin@caoba.com';
+const categorias = ['escritorios', 'sillas', 'mesas', 'libreros', 'bancas'];
 
 const leer = (clave, inicial) => {
     try { return JSON.parse(localStorage.getItem(clave)) ?? inicial; }
@@ -44,6 +46,78 @@ function vistaEstado(){
     if(!usuario) return '<p><a href="#perfil">Inicia sesión</a> para ver tus pedidos.</p>';
     if(!mios.length) return '<p>Aún no tienes pedidos.</p>';
     return `<ul>${mios.map((x) => `<li>Pedido #${x.id} · ${x.fecha} · ${pesos.format(x.total)} · En preparación</li>`).join('')}</ul>`;
+}
+
+function formProductos(p = {}){
+    const marca = (v) => (v ? 'checked' : '');
+    const opciones = categorias.map((c) => `<option value = "${c}" ${p.categoria === c ? 'selected' : ''})>${c}</option>`).join('');
+    return `
+        <form data-form = "producto" data-id="${p.id ?? ''}">
+            <h2>${p.id ? p.nombre : 'Nuevo producto'}</h2>
+            <input name = "nombre" placeholder = "Nombre" value="${p.nombre ?? ''}" required>
+            <textarea name="descripcion" rows="2" placeholder="Descripcion"> ${p.nombre ?? ''}" required>
+            <select name = "categoria">${opciones}</select>
+            <input name = "precio" type = "number" min = "0" step = "0.01" placeholder="Precio" value="${p.precio ?? ''}" required>
+            <input name = "vendidos" type = "number"  min = "0" placeholder = "Vendidos" value = "${p.vendidos ?? 0}">
+            <label><input type = "checkbox" name = "envioGratis" ${marca(p.envioGratis)}>Envio Gratis</label>
+            <label><input type = "checkbox" name = "oferta"  ${marca(p.oferta)}> En oferta</label>
+            <label><input type = "checkbox" name = "nuevo" ${marca(p.nuevo)}>Nuevo ingreso</label>
+            <label>Modelo 3D (.gtlf / .glb) o imagen <input type = "file" name = "archivo" accept = ".gltf, .glb, image/*"></label>
+            <button>${p.id ? 'Guardar cambios' : 'Agregar producto'}</button>
+            ${p.id ? `<button type = "button" data-eliminar = "${p.id}">Eliminar</button>` : ''}
+        </form>`;
+}
+
+function vistaAdmin(){
+    const usuario = leer('sesionCaoba', null);
+    if(usuario?.correo !== admin_correo){
+        return '<p>Solo un administrador puede entrar aquí. Inicie sesión desde <a href = "#perfil">Perfil</a>.</p>';
+    }
+    return `
+        <p>Hay ${productos.length} productos. Los cambios se guardan por medio de un localStorage.</p>
+        <button type = "button" data-restaurar>Restaurar cátalogo original</button>
+        ${formProductos()}
+        ${productos.map((p) => formProductos(p)).join('')}`;
+}
+
+const leerArchivo = (archivo) => new Promise((ok, fallo) =>{
+    const lector = new FileReader();
+    lector.onload = () => ok(lector.result); //El archivo que se convirtio en texto es un data URL
+    lector.onerror = () => fallo(lector.error);
+    lector.readAsDataURL(archivo);
+})
+
+async function guardarProducto(form){
+    const f = new FormData(form);
+    const id = Number(form.dataset.id) || null;
+    const anterior = productos.find((p) => p.id === id) || {};
+    const p = {
+        ...anterior,
+        id : id ?? Math.max(0, ...productos.map((x) => x.id)) + 1,
+        nombre: f.get('nombre').trim(),
+        descripcion: f.get('descripcion').trim(),
+        categoria: f.get('categoria'),
+        precio: Number(f.get('precio')),
+        vendidos: Number(f.get('vendido')) || 0,
+        envioGratis: f.get('envioGratis'),
+        oferta: f.get('oferta'),
+        nuevo: f.get('nuevo'),
+    };
+    const archivo = f.get('archivo');
+    if ( archivo && archivo.size){
+        if(archivo.size >1024 * 1024) return alert('Archivo demasiado grande, solo se aceptan de 1MB para abajo');
+        if(/\.(gltf|glb)$/i.test(archivo.name)) { p.modelo = datos; delete p.imagen;}
+        else { p.imagen = datos; delete p.modelo;}
+    }
+    if (!p.modelo && !p.imagen) return alert('Sube un modelo 3D (en archivo gtlf / glb) o una imagen');
+
+    const lista = id ? productos.map((x) => (x.id === x.id ? p : x)) : [...productos, p];
+    
+    try{ guardarCatalogo(lista); }
+    catch { return alert('Ya no hay más espacio, elimina productos o pon un archivo más ligero');}
+
+    productos = lista;
+    mostrar();
 }
 
 function vistaPerfil(){
@@ -151,8 +225,14 @@ contenido.addEventListener('submit', async (e) => {
 
 window.addEventListener('hashchange', mostrar);
 
-fetch('./data/productos.json')
+fetch('../data/productos.json')
     .then((r) => r.json())
-    .then((datos) => {productos = datos; })
+    .then((datos) => {
+        productos = datos.map((p) => ({
+            ...p,
+            modelo: p.modelo ? `../${p.modelo.replace(/^\.?\//, '')}` : p.modelo,
+            imagen: p.imagen ? `../${p.imagen.replace(/^\.?\//, '')}` : p.imagen
+        }));
+    })
     .catch(console.error)
     .finally(mostrar);

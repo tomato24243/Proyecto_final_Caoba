@@ -44,3 +44,9 @@
     height: 260px;
 }
 
+.pagina label{
+    display: flex;
+    align-items: center;
+    gap: 8px
+}
+
