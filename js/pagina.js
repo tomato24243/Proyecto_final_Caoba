@@ -1,6 +1,6 @@
 const titulo = document.getElementById('titulo');
 const contenido = document.getElementById('contenido');
-const pesos = new Intl.NumberFormat('ex-MX', {style: 'currency', currency: 'MXN'});
+const pesos = new Intl.NumberFormat('es-MX', {style: 'currency', currency: 'MXN'});
 let productos = [];
 const ADMIN_Correo = 'admin@caoba.com';
 const CATEGORIAS = ['escritorios', 'sillas', 'mesas', 'libreros', 'bancas'];
@@ -20,23 +20,82 @@ const leer = (clave, inicial) => {
 
 const guardar = (clave, valor) => localStorage.setItem(clave, JSON.stringify(valor));
 
-const seguro = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&' : '&amp;', '<': '&gt;', '""': '&quot;'} [c]));
+const seguro = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&' : '&amp;', '<': '&lt;', '>' : '&gt', '%""' : '&quot;'} [c]));
 
 //ᓚᘏᗢ Las vistas con productos ᓚᘏᗢ
 
 function rejilla(lista){
     if(!lista.length) return '<p>Todvaía no hay productos en esta sección.</p>';
     return `<div class="productos-grid">${lista.map((p) => `
-        <article class="producto">
+        <article class="producto" data-id = "${p.id}">
+            ${p.oferta 
+                ? '<span class = "etiqueta etiqueta-oferta">Oferta</span>'
+                : p.nuevo ? '<span class = "etiqueta">Nuevo</span>' : ''
+            }
             ${p.modelo
-                ? `<model-viewer src="${ruta(p.modelo)}" alt="${seguro(p.nombre)}" camera-controls></model-viewer>`
+                ? `<model-viewer src="${ruta(p.modelo)}" alt="${seguro(p.nombre)}" camera-controls auto-rotate shadow-intensity = "1"></model-viewer>`
                 : `<img src="${ruta(p.imagen)}" alt="${seguro(p.nombre)}">`}
             <div class="producto-info">
-                <h2 class="producto-titulo">${p.nombre}</h2>
+                <h2 class="producto-titulo">${seguro(p.nombre)}</h2>
+                <p class = "producto-descripcion">${seguro(p.descripcion ?? '')}</p>
                 <p class="producto-precio">${pesos.format(p.precio)}</p>
                 <button type="button" data-agregar="${p.id}">Agregar</button>
             </div>
         </article>`).join('')}</div>`;
+}
+
+function recomendados(p, cantidad = 4){
+    const otros = productos.filter((x) => x.id !== p.id);
+    const misma = otros.filter((x) => x.categoria === p.categoria);
+    const resto = otros.filter((x) => x.categoria !== p.categoria)
+        .sort((a, b) => (b.vendidos || 0) - (a.vendidos || 0));
+    return [...misma, ...resto].slice(0, cantidad);
+}
+
+function vistaProducto(p){
+    if (!p) return '<p>No encontramos este producto. Puede que ya no esté disponible.</p>';
+    const enCarrito = leer('carritoCaoba', {})[p.id] || 0;
+    const visual = p.modelo
+        ? `<model-viewer src = "${ruta(p.modelo)}" alt = "${seguro(p.nombre)}" camera-controls auto-rotate shadow-intensity = "1" exposure = "1.1"></model-viewer>`
+        : `<img src = "${ruta(p.imagen)}" alt = "${seguro(p.nombre)}">`;
+    const chips = [p.oferta && 'Oferta', p.nuevo && 'Nuevo ingreso', p.envioGratis && 'Envio gratis' ]
+        .filter(Boolean).map((t) => `<span class = "chip">${t}</span>`).join('');
+    const sugeridos = recomendados (p);
+
+    return `
+        <nav class = "migas">
+            <a href="${BASE}index.html">Inicio</a> › ${seguro(p.categoria)} › ${seguro(p.nombre)}
+        </nav>
+    <section class = "detalle">
+        <div class = "detalle-visual">
+            ${visual}
+            ${p.modelo ? '<p class = "detalle-nota">Arrastra para girar el mueble y usa la rueda para acercar.</p>' : ''}
+        </div>
+        <div class = "detalle-info">
+            <div class = "chips">${chips}</div>
+            <p class = "detalle-precio">${pesos.format(p.precio)}</p>
+            <p class = "detalle-descripcion">${seguro(p.descripcion || 'Este producto aún no tiene descripción.')}</p>
+            <ul class = "detalle-datos">
+                <li>
+                    <span>Categoría</span>
+                    ${seguro(p.categoria)}
+                </li>
+                ${p.vendidos ? `
+                    <li>
+                        <span>Vendidos</span>
+                        ${p.vendidos}
+                    </li>` : ''
+                }
+                <li>
+                    <span>Envío</span>
+                    ${p.envioGratis ? 'Gratis' : 'Consulta el costo al comprar'}
+                </li>
+            </ul>
+            <button type = "button" data-agregar = "${p.id}">Agregar al carrito</button>
+            ${enCarrito ? `<p class = "detalle-carrito">Tienes ${enCarrito} en tu carrito · <a href = "#pedidos">Ver carrito</a></p>` : ''}
+        </div>
+    </section>
+    ${sugeridos.length ? `<section class = "recomendaciones"><h2>También te puede interesar</h2>${rejilla(sugeridos)}</section>` : ''}`;
 }
 
 const ESTADOS = ['Recibido', 'En preparacion', 'Enviado', 'Entregado'];
@@ -48,7 +107,7 @@ function crearCodigo(pedidos){
     const letras = 'ABCDEFGHIJKLMNPQRSTUVWXYZ23456789';
     let codigo;
     do{
-        const azar = crypto.getRandomValues(new Uint8rray(6));
+        const azar = crypto.getRandomValues(new Uint8Array(6));
         codigo = 'CAO-' + [...azar].map((n) => letras[n % letras.length]).join('');
     } while ( pedidos.some((x) => x.codigo === codigo));
     return codigo;
@@ -57,7 +116,7 @@ function crearCodigo(pedidos){
 function pasos(estado){
     const actual = ESTADOS.indexOf(estado);
     return `<ol class = "pasos">${ESTADOS.map((e, i) =>
-        `<li> class="${i <= actual ? 'hecho' : ''}" > ${i <= actual ? 'listo' : 'en preparacion'} ${e}</li>`).join('')}</ol>`;
+        `<li class="${i <= actual ? 'hecho' : ''}" > ${i <= actual ? 'listo' : 'en preparacion'} ${e}</li>`).join('')}</ol>`;
 }
 
 function detallePedido(x){
@@ -82,7 +141,7 @@ function vistaPedidos(){
             <ul class = "pedido-lista">
                 ${elegidos.map((p) =>  `
                     <li><span>${carrito[p.id]} × ${seguro(p.nombre)}</span>
-                        <strong>${precio.format(p.precio * carrito[p.id])}</strong></li> `.join(''))}
+                        <strong>${pesos.format(p.precio * carrito[p.id])}</strong></li> `).join('')}
             </ul>
             <div class = "pedido-total">
                 <span>Total estimado</span>
@@ -123,7 +182,8 @@ function vistaEstado(){
                 <h3>Seguimiento encontrado.</h3>
                 <div class = "pedido">
                     ${detallePedido(pedido)}
-                </div>`
+                </div>
+            </div>`
         : `
             <div class = "estado-error">
                 <h3>No encontramos tu pedido</h3>
@@ -144,6 +204,7 @@ function vistaEstado(){
                 <button>Consultar</button>
             </form>
         </section>
+        ${resultado}
     `;
 }
 
@@ -151,32 +212,43 @@ function pedidosAdmin() {
     const todos =  leer('pedidosCaoba', []);
     if (!todos.length) return '<h2>Pedidos de clientes</h2><p>Todavía no hay pedidos.</p>';
     return `<h2>Pedidos de clientes</h2>` + todos.filter((x) => x.codigo).map((x) => `
-        <div class = "pedido">
-            <p><strong>${seguro(x.codigo)}</strong> · ${seguro(x.usuario)} · ${pesos.format(x.total)}</p>
+        <div class = "pedido padido-main">
+            <div>
+                <strong>${seguro(x.codigo)}</strong>
+                <small>${seguro(x.usuario)} · ${x.fecha}</small>
+            </div>
+            <span class = "pedido-monto">${pesos.format(x.total)}</span>
             <select data-pedido = "${x.codigo}">${ESTADOS.map((e) =>
-                `<option ${e === x.estado ? 'selected' : ''}>${e}</option>`).join('')} </select>
-        </div>`).join('');
+                `<option ${e === x.estado ? 'selected' : ''}>${e}</option>`).join('')}</select>
+    </div>`).join('');
 }
-
 
 //ᓚᘏᗢ Funciones para el admin ᓚᘏᗢ
 function formProducto(p = {}){
     const marca = (v) => (v ? 'checked' : '');
     const opciones = CATEGORIAS.map((c) => `<option value = "${c}" ${p.categoria === c ? 'selected' : ''}>${c}</option>`).join('');
     return `
-        <form data-form = "producto" data-id = "${p.id ?? ''}">
-            <h2>${p.id ? seguro(p.nombre) : 'Nuevo producto'}</h2>
-            <input name = "nombre" placeholder = "Nombre..." value="${seguro(p.nombre ?? '')}" required>
-            <textarea name = "descripcion" rows = "2" placeholder = "Descripción...">${seguro(p.descripcion ?? '')}</textarea>
-            <select name = "categoria">${opciones}</select>
-            <input name = "precio" type = "number" min = "0" step = "0.01" placeholder = "Precio..." value"${p.precio ?? ''}" required>
-            <input name = "vendidos" type = "number" min = "0" placeholder = "Vendidos..." value = "${p.vendidos ?? ''}">
-            <label><input type = "checkbox" name = "envioGratis" ${marca(p.envioGratis)}>Envío gratis</label>
-            <label><input type = "checkbox" name = "oferta" ${marca(p.oferta)}>En oferta</label>
-            <label><input type = "checkbox" name = "nuevo" ${marca(p.nuevo)}>Nuevo ingreso</label>
-            <label>Modelo 3D (Archivo de tipo .gltf / .glb) o imagen <input type = "file" name = "archivo" accept = ".gltf,.glb,image/*"></label>
-            <button>${p.id ? 'Guardar cambios' : 'Agregar producto'}</button>
-            ${p.id ? `<button type = "button" data-eliminar = "${p.id}">Eliminar</button>` : ''}
+        <form class = "form-producto ${p.id ? '' : 'form-nuevo'}" data-form = "producto" data-id = "${p.id ?? ''}">
+            <h3>${p.id ? seguro(p.nombre) : '+ Nuevo producto'}</h3>
+            <input name = "nombre" placeholder = "Nombre..." value = "${seguro(p.nombre ?? '')}" required>
+            <textarea name="descripcion" rows="2" placeholder="Descripción...">${seguro(p.descripcion ?? '')}</textarea>
+            <select name="categoria">${opciones}</select>
+            <div class="fila-doble">
+                <input name="precio" type="number" min="0" step="0.01" placeholder="Precio..." value="${p.precio ?? ''}" required>
+                <input name="vendidos" type="number" min="0" placeholder="Vendidos..." value="${p.vendidos ?? ''}">
+            </div>
+            <div class="checks">
+                <label><input type="checkbox" name="envioGratis" ${marca(p.envioGratis)}> Envío gratis</label>
+                <label><input type="checkbox" name="oferta" ${marca(p.oferta)}> En oferta</label>
+                <label><input type="checkbox" name="nuevo" ${marca(p.nuevo)}> Nuevo ingreso</label>
+            </div>
+            <label class="campo-archivo">Modelo 3D (.gltf / .glb) o imagen
+                <input type="file" name="archivo" accept=".gltf,.glb,image/*">
+            </label>
+            <div class="acciones-form">
+                <button>${p.id ? 'Guardar cambios' : 'Agregar producto'}</button>
+                ${p.id ? `<button type="button" class="peligro" data-eliminar="${p.id}">Eliminar</button>` : ''}
+            </div>
         </form>`;
 }
 
@@ -186,12 +258,19 @@ function vistaAdmin() {
         return '<p>Solo la cuenta del administrador puede entrar aquí. Inicia sesión desde <a href="#perfil">Perfil</a>.</p>';
     }
     return `
-        <p>Hay ${productos.length} productos. Los cambios solo son visibles en este explorador.</p>
-        <button type = "button" data-restaurar>Restaurar catálogo original</button>
-        ${pedidosAdmin()}
-        <h2>Productos</h2>
-        ${formProducto()}
-        ${productos.map((p) => formProducto(p).join(''))}`;
+        <section class = "admin-resumen">
+            <p>Hay ${productos.length} productos. Los cambios solo son visibles en este explorador.</p>
+            <button type="button" class="secundario" data-restaurar>Restaurar catálogo original</button>
+        </section>
+        <section class="admin-seccion">${pedidosAdmin()}</section>
+        <section class="admin-seccion">
+            <h2>Productos</h2>
+            <div class="admin-grid">
+                ${formProducto()}
+                ${productos.map((p) => formProducto(p)).join('')}
+            </div>
+        </section>
+    `;
 }
 
 const leerArchivo = (archivo) => new Promise ((ok, fallo) => {
@@ -252,7 +331,7 @@ function vistaPerfil(){
                     </p>
                 </div>
             </section>
-            <section class = "perfil-ocpiones">
+            <section class = "perfil-opciones">
                 ${
                     usuario.correo === ADMIN_Correo
                     ? `
@@ -267,7 +346,7 @@ function vistaPerfil(){
                     <h3>Mis pedidos</h3>
                     <p>Consulta tus compras y pedidos realizados</p>
                 </a>
-                <a href = "#estado" class = "perfil-card>
+                <a href = "#estado" class = "perfil-card">
                     <h3>Seguimiento</h3>
                     <p>Consulta el estado de tu pedido</p>
                 </a>
@@ -284,7 +363,7 @@ function vistaPerfil(){
                 <p>Gestiona tus pedidos, consulta su estado y disfruta de una experiencia personalizada.</p>
             </div>
             <div class = "perfil-formulario">
-                <form data-form = "entrar" class = "perfil-fomr">
+                <form data-form = "entrar" class = "perfil-form">
                     <h3>Iniciar sesión</h3>
                     <input name = "correo" type = "email" placeholder = "Correo electronico" required>
                     <input name = "clave" type = "password" placeholder = "Contraseña" required>
@@ -294,7 +373,7 @@ function vistaPerfil(){
                     <h3>Crear cuenta</h3>
                     <input name = "nombre" placeholder = "Nombre completo" required>
                     <input name = "correo" type = "email" placeholder = "Correo electrónico" required>
-                    <input name = "calve" type = "password" placeholder = "Contraseña (mínimo 6 carácteres)" minlegth = "6" required>
+                    <input name = "clave" type = "password" placeholder = "Contraseña (mínimo 6 carácteres)" minlength = "6" required>
                     <button>Registrarme</button>
                 </form>
             </div>
@@ -460,7 +539,7 @@ const secciones = {
         <section class = "nosotros-hero">
             <div class = "nosotros-hero_contenido">
                 <span class = "badge-nosotros">Nuestra Historia</span>
-                <h2 class = "titulo-reveal">Fabrimcamos espacio que cuentan historias.</h2>
+                <h2 class = "titulo-reveal">Fabricamos espacios que cuentan historias.</h2>
 
                 <p>En Caoba creemos que un mueble es mucho más que un objeto. Cada pieza 
                 forma parte de los momentos, recuerdos y espacios donde las personas construyen su hogar.</p>
@@ -492,7 +571,7 @@ const secciones = {
                     </div>
                     <div class = "valor">
                         <span>※</span>
-                        <h4>Eficiencia</span>
+                        <h4>Eficiencia</h4>
                     </div>
                 </div>
             </article>
@@ -586,7 +665,7 @@ const secciones = {
                 <h3>Transferencias bancarias</h3>
                 <p>Transfiere el importe de tu compra desde cualquier institución bancaria participante.</p>
             </article>
-            <article class = "pago-card">
+            <article class = "pagos-card">
                 <div class = "pago-icono">※</div>
                 <h3>Pagos en efectivo</h3>
                 <p>Consulta la disponibilidad de esta modalidad según tu ubicación y tu método de entrega.</p>
@@ -622,7 +701,7 @@ const secciones = {
                     <summary>¿Cómo puedo consultar mi pedido?</summary>
                     <p>Utiliza la sección <a href = "#estado">Estado del pedido</a> e introduce tu código de seguimiento.</p>
                 </details>
-                <details class = "faq-items">
+                <details class = "faq-item">
                     <summary>¿Qué metodos de pago aceptan?</summary>
                     <p>Consulta la sección <a href = "#pagos">Métodos de pago</a> para conocer todas las opciones disponibles.</p>
                 </details>
@@ -661,25 +740,35 @@ const secciones = {
 };
 
 function mostrar(){
-    const[nombre, vista] = 
-        secciones[location.hash.slice(1)]
-        || secciones.ayuda;
+    const clave = location.hash.slice(1);
+    let nombre, vista;
 
+    if(clave.startsWith('producto-')){
+        const p = productos.find((x) => x.id === Number(clave.slice(9)));
+        nombre = p ? p.nombre : 'Producto no encontrado';
+        vista = () => vistaProducto(p);
+    } else {
+        [nombre, vista] = secciones[clave] || secciones.ayuda;
+    }
     titulo.textContent = nombre;
-
     document.title = `${nombre} | Caoba`;
-
-    contenido.innerHTML = vista();
+    contenido.innerHTML = vista ();
 
     animarTitulo();
     animarTimeLine();
 
     const carrito = leer('carritoCaoba', {});
-    document.getElementById('contador-carrito').textContent = 
+    document.getElementById('contador-carrito').textContent =
         Object.values(carrito).reduce((a, b) => a + b, 0);
 }
 
 contenido.addEventListener('click', (e) => {
+    const info = e.target.closest('.producto-info');
+    if (info && !e.target.closest('button', 'a')){
+        location.hash = 'producto-' + info.closest('.producto').dataset.id;
+        return;
+    }
+    
     const {agregar, confirmar, salir, eliminar, restaurar} = e.target.dataset;
     if(agregar){
         const carrito = leer ('carritoCaoba', {});
@@ -694,7 +783,7 @@ contenido.addEventListener('click', (e) => {
         if(!items.length) return;
         const pedidos = leer('pedidosCaoba', []);
         const pedido = {
-            id: pedido.length + 1,
+            id: pedidos.length + 1,
             codigo: crearCodigo(pedidos),
             usuario: usuario.correo,
             items,
@@ -704,7 +793,7 @@ contenido.addEventListener('click', (e) => {
         };
         guardar('pedidosCaoba', [...pedidos, pedido]);
         guardar('carritoCaoba', {});
-        aviso = `<p class = "aviso>¡Pedido registrado! Tu código de seguimiento es <strogn>${pedido.codigo}</strong>. Guárdalo para consultarlo en <a href="#estado">Estado del pedido</a>.</p>`;
+        aviso = `<p class = "aviso">¡Pedido registrado! Tu código de seguimiento es <strong>${pedido.codigo}</strong>. Guárdalo para consultarlo en <a href="#estado">Estado del pedido</a>.</p>`;
     } else if (salir !== undefined){
         localStorage.removeItem('sesionCaoba');
     } else if (eliminar){
@@ -737,7 +826,7 @@ contenido.addEventListener('submit', async (e) =>{
         if(tipo === 'registro'){
             if(usuario) return alert('Ese correo ya está registrado.');
             usuario = {nombre: datos.nombre, correo: datos.correo, clave};
-            guardar('usuarioCaoba', [...usuarios, usuario]);
+            guardar('usuariosCaoba', [...usuarios, usuario]);
         }else if(usuario?.clave !== clave){
             return alert('Correo o constraseña incorrectos.');
         }
@@ -754,12 +843,12 @@ contenido.addEventListener('change', (e) => {
     const codigo = e.target.dataset.pedido;
     if(!codigo) return;
     const pedidos = leer('pedidosCaoba', []);
-    const pedido = pedido.find((x) => x.codigo === codigo);
+    const pedido = pedidos.find((x) => x.codigo === codigo);
     if(pedido) pedido.estado = e.target.value;
     guardar('pedidosCaoba', pedidos);
 });
 
-window.addEventListener('hashchange', mostrar);
+window.addEventListener('hashchange', () => {mostrar(); window.scrollTo(0, 0);});
 
 obtenerProductos(BASE)
     .then((datos) => {productos = datos;})

@@ -11,7 +11,7 @@ async function obtenerProductos ( base = ''){
         //En caso de que algo salga mal, se usa el json yeii
     }
     const respuesta = await fetch(base + 'data/productos.json')
-    if(respuesta.ok) throw new Error ('Archivo no encontrado');
+    if(!respuesta.ok) throw new Error ('Archivo no encontrado');
     return respuesta.json();
 }
 

@@ -35,6 +35,13 @@ function crearTarjeta(p) {
         if(boton) cambiarCantidad(p.id, Number(boton.dataset.cambio));
     });
 
+    const PAGINA = './html/pagina.html'
+    tarjeta.dataset.id = p.id;
+    tarjeta.querySelector('.producto-info').addEventListener('click', (e) =>{
+        if(e.target.closest('button, a, .control-carrito')) return;
+        location.href = `${PAGINA}#producto-${p.id}`;
+    });
+
     return tarjeta;
 }
 
@@ -156,7 +163,7 @@ function dibujarCarrito(){
             ${carrito[p.id]}
             <button type="button" data-id="${p.id}" data-cambio = "1" aria-label="Agregar uno">+</button>
         </span>
-    <li>`).join('');
+    </li>`).join('');
 
     ventana.innerHTML = `
     <h2>Tu carrito</h2>
@@ -181,11 +188,10 @@ document.getElementById('enlace-carrito').addEventListener('click', (e) =>{
 
 async function cargarProductos() {
     try {
-        const respuesta = await fetch ('./data/productos.json');
-        if(!respuesta.ok) throw new Error ('No se encontró el archivo');
-        productos = await respuesta.json();
+        productos = await obtenerProductos();
         contenedor.innerHTML = '';
         productos.forEach((p) => tarjetas.set(p.id, crearTarjeta(p)));
+        campoBusqueda.value = new URLSearchParams(location.search).get('q') || '';
         actualizarCatalogo();
         dibujarCarrito();
         cargarTasa();

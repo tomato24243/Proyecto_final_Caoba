@@ -14,6 +14,11 @@
         <header class="encabezado">
             <div class="barra-principal">
                 <a class="logo" href="../index.html">Caoba</a>
+                <form class="formulario-busqueda" action="../index.html" method="get" role="search">
+                    <label for="busqueda" class="solo-lectores">Buscar productos</label>
+                    <input type="search" id="busqueda" name="q" placeholder="Buscar muebles..." maxlength="60">
+                    <button type="submit">Buscar</button>
+                </form>
                 <div class="acciones-usuario empujar">
                     <a href="#perfil" id="enlace-perfil">Perfil</a>
                     <a href="#pedidos">Carrito (<span id="contador-carrito">0</span>)</a>

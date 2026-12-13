@@ -422,6 +422,14 @@ button:hover{
     margin-top: -6px;
 }
 
+.producto[data-id]{
+    cursor: pointer;
+}
+
+.producto-titulo a:hover{
+    color: var(--caoba);
+}
+
 @media (max-width: 720px){
     .barra-principal{ flex-wrap: wrap; gap: 10px;}
     .acciones-usuario{margin-left: auto;}
@@ -429,4 +437,3 @@ button:hover{
     .contenido-principal{ grid-template-columns: 1fr;}
     .productos-grid{ grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px;}
 }
-
