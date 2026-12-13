@@ -1,91 +1,205 @@
 const titulo = document.getElementById('titulo');
 const contenido = document.getElementById('contenido');
-const pesos = new Intl.NumberFormat('es-MX', {style: 'currency', currency: 'MXN'});
-
+const pesos = new Intl.NumberFormat('ex-MX', {style: 'currency', currency: 'MXN'});
 let productos = [];
-const admin_correo = 'admin@caoba.com';
-const categorias = ['escritorios', 'sillas', 'mesas', 'libreros', 'bancas'];
+const ADMIN_Correo = 'admin@caoba.com';
+const CATEGORIAS = ['escritorios', 'sillas', 'mesas', 'libreros', 'bancas'];
 
+const BASE = '../';
+
+const ruta = (r) => (!r || /^(data:|https?:)/.test(r) ? r : BASE + r.replace(/^\.?\//, ''));
+
+//ᓚᘏᗢ Apartado para el localStorage ᓚᘏᗢ
 const leer = (clave, inicial) => {
-    try { return JSON.parse(localStorage.getItem(clave)) ?? inicial; }
-    catch { return inicial;}
+    try { 
+        return JSON.parse(localStorage.getItem(clave)) ?? inicial;
+    }catch {
+        return inicial;
+    }
 };
 
 const guardar = (clave, valor) => localStorage.setItem(clave, JSON.stringify(valor));
 
+const seguro = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&' : '&amp;', '<': '&gt;', '""': '&quot;'} [c]));
+
+//ᓚᘏᗢ Las vistas con productos ᓚᘏᗢ
+
 function rejilla(lista){
-    if(!lista.length) return '<p>Todavía no hay productos en esta sección.</p>';
+    if(!lista.length) return '<p>Todvaía no hay productos en esta sección.</p>';
     return `<div class="productos-grid">${lista.map((p) => `
         <article class="producto">
             ${p.modelo
-                ? `<model-viewer src="${p.modelo}" alt = "${p.nombre}" camera-controls></model-viewer>`
-                : `<img src="${p.imagen}" alt= " ${p.nombre}">`}
+                ? `<model-viewer src="${ruta(p.modelo)}" alt="${seguro(p.nombre)}" camera-controls></model-viewer>`
+                : `<img src="${ruta(p.imagen)}" alt="${seguro(p.nombre)}">`}
             <div class="producto-info">
                 <h2 class="producto-titulo">${p.nombre}</h2>
                 <p class="producto-precio">${pesos.format(p.precio)}</p>
-                <button type="button" data-agregar = "${p.id}">Agregar</button>
+                <button type="button" data-agregar="${p.id}">Agregar</button>
             </div>
         </article>`).join('')}</div>`;
 }
 
-function vistaPedidos (){
+const ESTADOS = ['Recibido', 'En preparacion', 'Enviado', 'Entregado'];
+let aviso = '';
+let consulta = '';
+
+//ᓚᘏᗢ Para crear un id por cada pedido, nomas pa darle realismo ᓚᘏᗢ
+function crearCodigo(pedidos){
+    const letras = 'ABCDEFGHIJKLMNPQRSTUVWXYZ23456789';
+    let codigo;
+    do{
+        const azar = crypto.getRandomValues(new Uint8rray(6));
+        codigo = 'CAO-' + [...azar].map((n) => letras[n % letras.length]).join('');
+    } while ( pedidos.some((x) => x.codigo === codigo));
+    return codigo;
+}
+
+function pasos(estado){
+    const actual = ESTADOS.indexOf(estado);
+    return `<ol class = "pasos">${ESTADOS.map((e, i) =>
+        `<li> class="${i <= actual ? 'hecho' : ''}" > ${i <= actual ? 'listo' : 'en preparacion'} ${e}</li>`).join('')}</ol>`;
+}
+
+function detallePedido(x){
+    return `<p><strong>${seguro(x.codigo)}</strong> · ${x.fecha} · ${pesos.format(x.total)}</p>
+    <ul>${(x.items || []).map((i) => `<li>${i.cantidad} × ${seguro(i.nombre)}</li>`).join('')}</ul>
+    ${pasos(x.estado)}`;
+}
+
+function vistaPedidos(){
     const carrito = leer('carritoCaoba', {});
     const elegidos = productos.filter((p) => carrito[p.id]);
     const total = elegidos.reduce((s, p) => s + p.precio * carrito[p.id], 0);
     const actual = elegidos.length
-        ? `<ul>${elegidos.map((p) => `<li>${carrito[p.id]} × ${p.nombre}</li>`).join('')}</ul>
-            <p><strong>Total: ${pesos.format(total)}</strong></p>
-            <button type="button" data-confirmar="${total}">Confirmar pedido (No real, no funciona, no lo intente, va tronar)</button>`
-        : '<p>Tu carrito está vacio.</p>';
-    return `<h2>Carrito actual</h2>${actual}<h2>Mis pedidos</h2>${vistaEstado()}`;
+    ?  `
+        <section class = "pedido-resumen"> 
+            <div class = "pedido-cabecera">
+                <h2>Carrito actual</h2>
+                <span class = "pedido-cantidad">
+                    ${elegidos.length} producto${elegidos.length !== 1 ? 's' : ''}
+                </span>
+            </div>
+            <ul class = "pedido-lista">
+                ${elegidos.map((p) =>  `
+                    <li><span>${carrito[p.id]} × ${seguro(p.nombre)}</span>
+                        <strong>${precio.format(p.precio * carrito[p.id])}</strong></li> `.join(''))}
+            </ul>
+            <div class = "pedido-total">
+                <span>Total estimado</span>
+                <strong>${pesos.format(total)}</strong>
+            </div>
+            <button type = "button" data-confirmar = "${total}">Confirmar pedido</button>
+        </section>
+    ` :  `
+        <section class = "pedido-vacío">
+            <h2>Carrito actual</h2>
+            <p>Tu carrito está vacío</p>
+        </section>
+    `;
+    const mensaje = aviso;
+    aviso = '';
+    return `
+    ${mensaje} 
+    ${actual}
+    <section class = "historial-pedidos">
+        <h2>Mis pedidos</h2>
+        ${misPedidos()}
+        </section> `;
+}
+
+function misPedidos(){
+    const usuario = leer('sesionCaoba', null);
+    if (!usuario) return '<p><a href = "#perfil">Inicia sesión</a> para ver tus pedidos.</p>';
+    const mios = leer('pedidosCaoba', []).filter((x) => x.usuario === usuario.correo);
+    if(!mios.length) return '<p>Aún no tienes pedidos.</p>';
+    return mios.map((x) => `<div class = "pedido">${x.codigo ? detallePedido(x) : `<p>Pedido #${x.id} (anterior, sin código)</p>`}</div>`).join('');
 }
 
 function vistaEstado(){
-    const usuario = leer('sesionCaoba', null);
-    const mios = leer('pedidosCaoba', []).filter((x) => x.usuario === usuario?.correo);
-    if(!usuario) return '<p><a href="#perfil">Inicia sesión</a> para ver tus pedidos.</p>';
-    if(!mios.length) return '<p>Aún no tienes pedidos.</p>';
-    return `<ul>${mios.map((x) => `<li>Pedido #${x.id} · ${x.fecha} · ${pesos.format(x.total)} · En preparación</li>`).join('')}</ul>`;
+    const pedido = leer('pedidosCaoba', []).find((x) => x.codigo === consulta);
+    let resultado = '';
+    if (consulta) resultado = pedido
+        ? `<div class = "estado-resultado">
+                <h3>Seguimiento encontrado.</h3>
+                <div class = "pedido">
+                    ${detallePedido(pedido)}
+                </div>`
+        : `
+            <div class = "estado-error">
+                <h3>No encontramos tu pedido</h3>
+                <p>Verifica que el código este escrito correctamente e intentalo nuevamente.</p>
+            </div>
+        `;
+    return `
+        <section class = "estado-hero">
+            <div class = "estado-hero_contenido">
+                <span class = "badge-estado">Seguimiento en tiempo real</span>
+                <h2>Consulta el estado de tu pedido</h2>
+                <p>Ingresa tu código de seguimiento para conocer el avance de tu compra.</p>
+            </div>
+        </section>
+        <section class = "estado-cuenta">
+            <form data-form = "seguimiento" class = "estado-form">
+                <input name = "codigo" placeholder = "Código de seguimiento (CAO-XXXXXX)" value = "${seguro(consulta)}" required>
+                <button>Consultar</button>
+            </form>
+        </section>
+    `;
 }
 
-function formProductos(p = {}){
+function pedidosAdmin() {
+    const todos =  leer('pedidosCaoba', []);
+    if (!todos.length) return '<h2>Pedidos de clientes</h2><p>Todavía no hay pedidos.</p>';
+    return `<h2>Pedidos de clientes</h2>` + todos.filter((x) => x.codigo).map((x) => `
+        <div class = "pedido">
+            <p><strong>${seguro(x.codigo)}</strong> · ${seguro(x.usuario)} · ${pesos.format(x.total)}</p>
+            <select data-pedido = "${x.codigo}">${ESTADOS.map((e) =>
+                `<option ${e === x.estado ? 'selected' : ''}>${e}</option>`).join('')} </select>
+        </div>`).join('');
+}
+
+
+//ᓚᘏᗢ Funciones para el admin ᓚᘏᗢ
+function formProducto(p = {}){
     const marca = (v) => (v ? 'checked' : '');
-    const opciones = categorias.map((c) => `<option value = "${c}" ${p.categoria === c ? 'selected' : ''})>${c}</option>`).join('');
+    const opciones = CATEGORIAS.map((c) => `<option value = "${c}" ${p.categoria === c ? 'selected' : ''}>${c}</option>`).join('');
     return `
-        <form data-form = "producto" data-id="${p.id ?? ''}">
-            <h2>${p.id ? p.nombre : 'Nuevo producto'}</h2>
-            <input name = "nombre" placeholder = "Nombre" value="${p.nombre ?? ''}" required>
-            <textarea name="descripcion" rows="2" placeholder="Descripcion"> ${p.nombre ?? ''}" required>
+        <form data-form = "producto" data-id = "${p.id ?? ''}">
+            <h2>${p.id ? seguro(p.nombre) : 'Nuevo producto'}</h2>
+            <input name = "nombre" placeholder = "Nombre..." value="${seguro(p.nombre ?? '')}" required>
+            <textarea name = "descripcion" rows = "2" placeholder = "Descripción...">${seguro(p.descripcion ?? '')}</textarea>
             <select name = "categoria">${opciones}</select>
-            <input name = "precio" type = "number" min = "0" step = "0.01" placeholder="Precio" value="${p.precio ?? ''}" required>
-            <input name = "vendidos" type = "number"  min = "0" placeholder = "Vendidos" value = "${p.vendidos ?? 0}">
-            <label><input type = "checkbox" name = "envioGratis" ${marca(p.envioGratis)}>Envio Gratis</label>
-            <label><input type = "checkbox" name = "oferta"  ${marca(p.oferta)}> En oferta</label>
+            <input name = "precio" type = "number" min = "0" step = "0.01" placeholder = "Precio..." value"${p.precio ?? ''}" required>
+            <input name = "vendidos" type = "number" min = "0" placeholder = "Vendidos..." value = "${p.vendidos ?? ''}">
+            <label><input type = "checkbox" name = "envioGratis" ${marca(p.envioGratis)}>Envío gratis</label>
+            <label><input type = "checkbox" name = "oferta" ${marca(p.oferta)}>En oferta</label>
             <label><input type = "checkbox" name = "nuevo" ${marca(p.nuevo)}>Nuevo ingreso</label>
-            <label>Modelo 3D (.gtlf / .glb) o imagen <input type = "file" name = "archivo" accept = ".gltf, .glb, image/*"></label>
+            <label>Modelo 3D (Archivo de tipo .gltf / .glb) o imagen <input type = "file" name = "archivo" accept = ".gltf,.glb,image/*"></label>
             <button>${p.id ? 'Guardar cambios' : 'Agregar producto'}</button>
             ${p.id ? `<button type = "button" data-eliminar = "${p.id}">Eliminar</button>` : ''}
         </form>`;
 }
 
-function vistaAdmin(){
+function vistaAdmin() {
     const usuario = leer('sesionCaoba', null);
-    if(usuario?.correo !== admin_correo){
-        return '<p>Solo un administrador puede entrar aquí. Inicie sesión desde <a href = "#perfil">Perfil</a>.</p>';
+    if (usuario?.correo !== ADMIN_Correo){
+        return '<p>Solo la cuenta del administrador puede entrar aquí. Inicia sesión desde <a href="#perfil">Perfil</a>.</p>';
     }
     return `
-        <p>Hay ${productos.length} productos. Los cambios se guardan por medio de un localStorage.</p>
-        <button type = "button" data-restaurar>Restaurar cátalogo original</button>
-        ${formProductos()}
-        ${productos.map((p) => formProductos(p)).join('')}`;
+        <p>Hay ${productos.length} productos. Los cambios solo son visibles en este explorador.</p>
+        <button type = "button" data-restaurar>Restaurar catálogo original</button>
+        ${pedidosAdmin()}
+        <h2>Productos</h2>
+        ${formProducto()}
+        ${productos.map((p) => formProducto(p).join(''))}`;
 }
 
-const leerArchivo = (archivo) => new Promise((ok, fallo) =>{
+const leerArchivo = (archivo) => new Promise ((ok, fallo) => {
     const lector = new FileReader();
-    lector.onload = () => ok(lector.result); //El archivo que se convirtio en texto es un data URL
+    lector.onload = () => ok(lector.result);
     lector.onerror = () => fallo(lector.error);
     lector.readAsDataURL(archivo);
-})
+});
 
 async function guardarProducto(form){
     const f = new FormData(form);
@@ -93,56 +207,157 @@ async function guardarProducto(form){
     const anterior = productos.find((p) => p.id === id) || {};
     const p = {
         ...anterior,
-        id : id ?? Math.max(0, ...productos.map((x) => x.id)) + 1,
+        id: id ?? Math.max(0, ...productos.map((x) => x.id)) + 1,
         nombre: f.get('nombre').trim(),
         descripcion: f.get('descripcion').trim(),
         categoria: f.get('categoria'),
         precio: Number(f.get('precio')),
-        vendidos: Number(f.get('vendido')) || 0,
-        envioGratis: f.get('envioGratis'),
-        oferta: f.get('oferta'),
-        nuevo: f.get('nuevo'),
+        vendidos: Number(f.get('vendidos')) || 0,
+        envioGratis: f.has('envioGratis'),
+        oferta: f.has('oferta'),
+        nuevo: f.has('nuevo'),
     };
     const archivo = f.get('archivo');
-    if ( archivo && archivo.size){
-        if(archivo.size >1024 * 1024) return alert('Archivo demasiado grande, solo se aceptan de 1MB para abajo');
-        if(/\.(gltf|glb)$/i.test(archivo.name)) { p.modelo = datos; delete p.imagen;}
-        else { p.imagen = datos; delete p.modelo;}
+    if(archivo && archivo.size){
+        if(archivo.size > 1024 * 1024) return alert('El archivo no cabe en el localStorage. Comprimelo.');
+        const datos = await leerArchivo(archivo);
+        if (/\.(gltf|glb)$/i.test(archivo.name)){ p.modelo = datos; delete p.imagen; }
+        else { p.imagen = datos; delete p.modelo; }
     }
-    if (!p.modelo && !p.imagen) return alert('Sube un modelo 3D (en archivo gtlf / glb) o una imagen');
+    if (!p.modelo && !p.imagen) return alert('Sube un modelo 3D o una imagen');
 
-    const lista = id ? productos.map((x) => (x.id === x.id ? p : x)) : [...productos, p];
-    
-    try{ guardarCatalogo(lista); }
-    catch { return alert('Ya no hay más espacio, elimina productos o pon un archivo más ligero');}
-
+    const lista = id ? productos.map((x) => (x.id === id ? p : x)) : [...productos, p];
+    try { guardarCatalogo(lista); }
+    catch { return alert ('El almacenamiento del localStorage llego al limite, error.'); }
     productos = lista;
     mostrar();
 }
 
+//ᓚᘏᗢ Sección del perfil ᓚᘏᗢ
 function vistaPerfil(){
     const usuario = leer('sesionCaoba', null);
-        if(usuario){
-            return `<p>Hola, <strong>${seguro(usuario.nombre)}</strong> (${seguro(usuario.correo)})</p>
-            <button type="button> data-salir>Cerrar sesión</button>`;
-        }
+    if(usuario){
         return `
-            <p>Cuenta de pruebas, solo es una versión local. La contraseña es patito23 :D.</p>
-            <form data.form="entrar">
-                <h2>Iniciar sesión</h2>
-                <input name="correo" type="email" placeholder="Correo..." required>
-                <input name="clave" type="password" placeholder="Contraseña..." required>
-                <button>Entrar</button>
-            </form>
-            <form data-from = "registro">
-                <h2>Crear cuenta</h2>
-                <input name = "nombre" placeholder = "Nombre" required>
-                <input name = "correo" type = "email" placeholder = "Correo" required>
-                <input name = "clave" type = "password" placeholder = "Contraseña (mínimo 3)" minlength = "6" required>
-                <button>Registrarme</button>
-            </form>`;            
+            <section class = "perfil-hero">
+                <div class = "perfil-avatar">
+                    ${usuario.nombre.charAt(0).toUpperCase()}
+                </div>
+                <div class = "perfil-info">
+                    <span class = "badge-perfil">Mi cuenta</span>
+                    <h2>
+                        ${seguro(usuario.nombre)}
+                    </h2>
+                    <p>
+                        ${seguro(usuario.correo)}
+                    </p>
+                </div>
+            </section>
+            <section class = "perfil-ocpiones">
+                ${
+                    usuario.correo === ADMIN_Correo
+                    ? `
+                        <a href = "#admin" class = "perfil-card">
+                            <h3>Administrar productos</h3>
+                            <p>Gestiona el catálogo y los pedidos</p>
+                        </a>
+                    `
+                    : ''
+                }
+                <a href = "#pedidos" class = "perfil-card">
+                    <h3>Mis pedidos</h3>
+                    <p>Consulta tus compras y pedidos realizados</p>
+                </a>
+                <a href = "#estado" class = "perfil-card>
+                    <h3>Seguimiento</h3>
+                    <p>Consulta el estado de tu pedido</p>
+                </a>
+            </section>
+            <button type = "button" class = "btn-salir" data-salir>Cerrar sesion</button>
+        `;
+
+    }
+    return `
+        <section class = "perfil-inicio">
+            <div class = "perfil-bienvenida">
+                <span class = "badge-perfil">Bienvenido</span>
+                <h2>Accede a tu cuenta Caoba</h2>
+                <p>Gestiona tus pedidos, consulta su estado y disfruta de una experiencia personalizada.</p>
+            </div>
+            <div class = "perfil-formulario">
+                <form data-form = "entrar" class = "perfil-fomr">
+                    <h3>Iniciar sesión</h3>
+                    <input name = "correo" type = "email" placeholder = "Correo electronico" required>
+                    <input name = "clave" type = "password" placeholder = "Contraseña" required>
+                    <button>Entrar</button>
+                </form>
+                <form data-form = "registro" class = "perfil-form">
+                    <h3>Crear cuenta</h3>
+                    <input name = "nombre" placeholder = "Nombre completo" required>
+                    <input name = "correo" type = "email" placeholder = "Correo electrónico" required>
+                    <input name = "calve" type = "password" placeholder = "Contraseña (mínimo 6 carácteres)" minlegth = "6" required>
+                    <button>Registrarme</button>
+                </form>
+            </div>
+        </section>
+`;
 }
 
+//ᓚᘏᗢ Función para poder iluminar el texto conforme se va bajando la pestaña /ᐠ｡ꞈ｡ᐟ\
+function animarTitulo(){
+    const titulo = document.querySelector('.titulo-reveal');
+
+    if(!titulo || titulo.dataset.procesado) return;
+
+    titulo.dataset.procesado = true;
+
+    const texto = titulo.textContent;
+    titulo.textContent = "";
+
+    [...texto].forEach(letra => {
+        const wrapper = document.createElement('span');
+        wrapper.className = 'char';
+
+        const inner = document.createElement('span');
+        inner.textContent = letra === ' ' ? '\u00A0' : letra;
+
+        wrapper.appendChild(inner);
+        titulo.appendChild(wrapper);
+    });
+    const letras = titulo.querySelectorAll('.char');
+
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if(entry.isIntersecting){
+                letras.forEach((letra, i) => {
+                    setTimeout(() => {
+                        letra.classList.add('visible');
+                    }, i * 30);
+                });
+            }
+        });
+    },{
+        threshold: .4
+    });
+    observer.observe(titulo);
+}
+
+function animarTimeLine(){
+    const items = document.querySelectorAll('.timeline-item');
+    
+    if(!items.length) return;
+
+    const observer = new IntersectionObserver(entries =>{
+        entries.forEach(entry =>{
+            if(entry.isIntersecting){
+                entry.target.classList.add('visible');
+            }
+        });
+    },{
+        threshold: .2
+    });
+    items.forEach(item => observer.observe(item));
+}
+//ᓚᘏᗢ Codificador de la contraseña pa ser pros cyberseguridad ᓚᘏᗢ
 async function cifrar(texto){
     const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto));
     return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -150,89 +365,403 @@ async function cifrar(texto){
 
 const formulario = (tipo, extra) => `
     <form data-form = "${tipo}">
-        <input name="nombre" placeholder = "Nombre" required>
+        <input name = "nombre" placeholder = "Nombre" required>
         <input name = "correo" type = "email" placeholder = "Correo" required>
         <textarea name = "mensaje" rows = "4" placeholder = "${extra}" required></textarea>
         <button>Guardar mensaje</button>
     </form>`;
 
+//ᓚᘏᗢ Las páginas
 const secciones = {
-    ofertas: ['Ofertas', () => rejilla(productos.filter((p) => p.oferta))],
-    vendidos: ['Más vendidos', () => rejilla(productos.filter((p) => p.vendidos).sort((a, b) => b.venidos - a.vendidos))],
-    nuevos: ['Nuevos ingresos', () => rejilla(productos.filter((p) => p.nuevo))],
+    ofertas: [ 'Ofertas', () => `
+        <section class = "ofertas-hero">
+            <div class = "ofertas-hero_contenido">
+                <span class = "badge-ofertas"> Promociones especiales </span>
+                <h2>Aprovecha nuestras mejores ofertas</h2>
+                <p>Encuentre muebles de madera de excelente calidad con precios especiales por tiempo limitado.
+                Reueva tu hogar con el estilo único de Caoba.</p>
+            </div>
+        </section>
+        <section class = "ofertas-contenedor">
+            <div class = "ofertas-titulo">
+                <h3>Productos en oferta</h3>
+                <p>Los mejores descuentos seleccionados para ti.</p>
+            </div>
+            ${rejilla(productos.filter((p) => p.oferta))}
+        </section>
+        `,
+    ],
+    vendidos: [ 'Más vendidos', () => `
+        <section class = "vendidos-hero">
+            <div class = "vendidos-hero_contenido">
+                <span class = "badge-vendidos"> Favoritos de nuestros clientes </span>
+                <h2>Los muebles más elegidos</h2>
+                <p>Descubre los productos que más han gustado a nuestros clientes. 
+                    Calidad, diseño y funcionalidad en cada pieza.</p>
+            </div>
+        </section>
+        <section class = "vendidos-contenedor">
+            <div class = "vendidos-header">
+                <h3>Más vendidos</h3>
+                <p>Los productos más populares de Caoba</p>
+            </div>
+            ${rejilla(productos.filter((p) => p.vendidos).sort((a, b) => b.vendidos - a.vendidos))}
+        </section>`,
+    ],
+    nuevos: [ 'Nuevos ingresos', () => `
+        <section class = nuevos-hero>
+            <div class = "nuevos-hero_contenido">
+                <span class = "badge-nuevos">Recien agregados</span>
+                <h2>Lo más nuevo en Caoba</h2>
+                <p>Descubre los muebles más recientes de nuestro catalogo. 
+                Nuevos diseños, acabados y propuestas creadas para inspirar cada espacio de tu hogar.</p>
+            </div>
+        </section>
+        <section class = "nuevos-contenedor">
+            <div class = "nuevos-header">
+                <h3>Nuevas llegadas</h3>
+                <p>Los productos más recientes de nuestra colección.</p>
+            </div>
+            ${rejilla(productos.filter((p) => p.nuevo))}
+        </section> `
+    ],
     pedidos: ['Pedidos', vistaPedidos],
     estado: ['Estado del pedido', vistaEstado],
     perfil: ['Perfil', vistaPerfil],
-    ayuda: ['Ayuda', () => '<p>Consulta las <a href="#preguntas">preguntas frecuentes</a> o <a href="#contacto">contáctanos</a>.</p>'],
-    quienes: ['Caoba', () => '<div class="ScrollTextReveal_scroll_text-reveal_scroll-content_1byER"><div class="ScrollTextReveal_scroll_text-reveal_section_48Snc"><h2 class="heading--1 ScrollTextReveal_scrol_text-reveal_label_YsevD" style="--center-offset: 212.65625px";>' ],
-    trabaja: ['Trabaja con nosotros', () => formulario('trabajo', 'Cuéntanos de ti')],
-    pagos: ['Métodos de pago', () => '<ul><li>Tarjeta</li><li>Transferencia</li><li>Efectivo</li><li>Bytcoins</li></ul>'],
-    preguntas: ['Preguntas frecuentes', () => '<details><summary>¿Hacen envíos?</summary><p>Hacemos envios dentro de Oaxaca de Juárez, contactanos para mayor información.</p></details><details><summary>¿Hacen pedidos personalizados?</summary><p>Si, realizamos pedidos personalizados, por favor contactanos para revisar tus necesitades.</p></details>'],
-    contacto: ['Contáctanos', () => formulario('contacnto', 'Tu mensaje')],
+    admin: ['Administrar productos', vistaAdmin],
+    ayuda: ['Centro de Ayuda', () =>  `
+        <section class = "ayuda-hero">
+            <div class = "ayuda-hero_contenido">
+                <span class = "badge-ayuda">¿Necesitas ayuda?</span>
+                <h2>Estamos aquí para ayudarte</h2>
+                <p>Encuentra respuestas a las preguntas más frecuentes, información sobre pedidos, pagos y formas de contacto.</p>
+            </div>
+        </section>
+        <section class = "ayuda-menu">
+            <a href = "#pedidos" class = "ayuda-card">
+                <h3>Mis pedidos</h3>
+                <p>Consulta tus compras y pedidos realizados.</p>
+            </a>
+            <a href = "#pagos" class = "ayuda-card">
+                <h3>Pagos</h3>
+                <p>Información sobre métodos de pago disponibles.</p>
+            </a>
+            <a href = "#preguntas" class = "ayuda-card">
+                <h3>Preguntas frecuentes</h3>
+                <p>Resuelve dudas más comunes de nuestros clientes.</p>
+            </a>
+            <a href = "#contacto" class = "ayuda-card">
+                <h3>Contacto</h3>
+                <p>Comunícate con nuestro equipo de atención.</p>
+            </a>
+        </section> `
+    ],
+    quienes: ['Sobre Nosotros', () =>  `
+        <section class = "nosotros-hero">
+            <div class = "nosotros-hero_contenido">
+                <span class = "badge-nosotros">Nuestra Historia</span>
+                <h2 class = "titulo-reveal">Fabrimcamos espacio que cuentan historias.</h2>
+
+                <p>En Caoba creemos que un mueble es mucho más que un objeto. Cada pieza 
+                forma parte de los momentos, recuerdos y espacios donde las personas construyen su hogar.</p>
+            </div>
+        </section> 
+        <section class = "nosotros-contenido">
+            <article class = "nosotros-card">
+                <h3>¿Quiénes somos?</h3>
+                <p>Somos un negocio especializado en muebles de madera que busca combinar diseño, funcionalidad y durabilidad en cada producto.</p>
+            </article>
+            <article class = "nosotros-card">
+                <h3>Nuestra misión</h3>
+                <p>Crear muebles que transformen espacios cotidianos en lugares cómodos, cálidos y llenos de personalidad.</p>
+            </article>
+            <article class = "nosotros-card">
+                <h3>Nuestros valores</h3>
+                <div class = "valores-grid">
+                    <div class = "valor">
+                        <span>※</span>
+                        <h4>Calidad</h4>
+                    </div>
+                    <div class = "valor">
+                        <span>※</span>
+                        <h4>Cofianza</h4>
+                    </div>
+                    <div class = "valor">
+                        <span>※</span>
+                        <h4>Diseño</h4>
+                    </div>
+                    <div class = "valor">
+                        <span>※</span>
+                        <h4>Eficiencia</span>
+                    </div>
+                </div>
+            </article>
+        </section>`
+    ],
+    historia: ['Nuestra historia', () => `
+        <section class = "historia-hero">
+            <div class = "historia-hero_contenido">
+                <span class = "badge-historial">Nuestro recorrido</span>
+                <h2 class = "titulo-reveal">Cada gran espacio comienza con una idea</h2>
+                <p>Descubre como nació Caoba y cómo seguimos creciendo para crear muebles que acompañen cada etapa de la vida.</p>
+            </div>
+        </section>
+        <section class = "time-line">
+            <article class = "timeline-item">
+                <div class = "timeline-punto"></div>
+                    <div class = "timeline-card">
+                    <h3>El comienzo</h3>
+                    <p>Todo comenzo con la idea de crear muebles que combinaran calidad, funcionalidad y diseño.</p>
+                </div>
+            </article>
+            <article class = "timeline-item">
+                <div class = "timeline-punto"></div>
+                <div class = "timeline-card">
+                    <h3>Primeros proyectos</h3>
+                    <p>Con dedicación y atención al detalle, comenzamos a desarrollar piezas para hogares y espacios de trabajo.</p>
+                </div>
+            </article>
+            <article class = "timeline-item">
+                <div class = "timeline-punto"></div>
+                <div class = "timeline-card">
+                    <h3>Crecimiento</h3>
+                    <p>Ampliamos nuestro catálogo para ofrecer más opciones adaptadas a diferentes necesidades.</p>
+                </div>
+            </article>
+            <article class = "timeline-item">
+                <div class = "timeline-punto"></div>
+                <div class = "timeline-card">
+                    <h3>Hoy</h3>
+                    <p>Seguimos trabajando para construir espacios donde la calidad y el diseño se encuentren.</p>
+                </div>
+            </article>
+        </section>
+    `],
+    trabaja: ['Trabaja con nosotros', () => `
+        <section class = "trabaja-hero">
+            <div class = "trabaja-hero_contenido">
+                <span class = "badge-trabaja">Únete a nuestro equipo</span>
+                <h2>Construyamos grandes espacios juntos</h2>
+                <p>En caoba buscamos personas comprometidas, creativas y con pasión por la calidad. Queremos seguir creciendo junto a gente que comparta nuestros valores.</p>
+            </div>
+        </section>
+        <section class = "trabaja-beneficios">
+            <article class = "beneficio-card">
+                <h3>Ambientes colaborativos</h3>
+                <p>Trabaja con un equipo enfocado en crear experiencias y productos de calidad.</p>
+            </article>
+            <article class = "beneficio-card">
+                <h3>Desarrollo profesional</h3>
+                <p>Participa en nuevos proyectos y desarrolla tus habilidades continuamente</p>
+            </article>
+            <article class = "beneficio-card">
+                <h3>Innovación</h3>
+                <p>Valoramos las ideas y buscamos mejorar constantemente nuestros procesos.</p>
+            </article>
+        </section>
+        <section class = "trabaja-formulario">
+            <h3>Postúlate</h3>
+            <p>Déjanos tus datos y cuéntanos por qué te gustaría formar parte de Caoba.</p>
+            ${formulario(
+                'trabajo', 'Háblanos de tu experiencia, intereses y habilidades'
+            )}
+        </section>`
+    ],
+    pagos: ['Métodos de pago', () => `
+        <section class = "pagos-hero">
+            <div class = "pagos-hero_contenido">
+                <span class = "badge-pagos">Compra con seguridad</span>
+                <h2>Métodos de pago</h2>
+                <p>Conoce las formas de pago disponibles para realizar tus compras en Caoba de manera rápida y segura.</p>
+            </div>
+        </section>
+        <section class = "pagos-contenedor">
+            <article class = "pagos-card">
+                <div class = "pago-icono">※</div>
+                <h3>Tarjeta de débito y crédito</h3>
+                <p>Realiza tus pagos utilizando tarjetas bancarias compatibles con la plataforma.</p>
+            </article>
+            <article class = "pagos-card">
+                <div class = "pago-icono">※</div>
+                <h3>Transferencias bancarias</h3>
+                <p>Transfiere el importe de tu compra desde cualquier institución bancaria participante.</p>
+            </article>
+            <article class = "pago-card">
+                <div class = "pago-icono">※</div>
+                <h3>Pagos en efectivo</h3>
+                <p>Consulta la disponibilidad de esta modalidad según tu ubicación y tu método de entrega.</p>
+            </article>
+        </section>
+        <section class = "pagos-info">
+            <h3>Seguridad en tus compras</h3>
+            <p>En Caoba buscamos ofrecer una experiencia confiable, protegiendo la información relacionada con tus pedidos y procesos de compra.</p>
+        </section>
+    `],
+    preguntas: ['Preguntas Frecuentes', () => `
+            <section class = "preguntas-hero">
+                <div class = "preguntas-hero_contenido">
+                    <span class = "badge-preguntas">Respuestas rápidas</span>
+                    <h2>Preguntas frecuentes</h2>
+                    <p>Encuentra respuestas a las dudas más comunes sobre nuestros productos, pedidos y servicios.</p>
+                </div>
+            </section>
+            <section class = "faq">
+                <details class = "faq-item">
+                    <summary>¿Realizan envíos?</summary>
+                    <p>Si. Consulta la disponibilidad y cobertura al realizar tu pedido.</p>
+                </details>
+                <details class = "faq-item">
+                    <summary>¿Puedo solicitad un mueble personalizado?</summary>
+                    <p>Si. Contáctanos y revisaremos las opciones disponibles para tu proyecto.</p>
+                </details>
+                <details class = "faq-item">
+                    <summary>¿Qué materiales utilizan?</summary>
+                    <p>Trabajamos principalmente con madera y materiales seleccionados para garantizar calidad y durabilidad.</p>
+                </details>
+                <details class = "faq-item">
+                    <summary>¿Cómo puedo consultar mi pedido?</summary>
+                    <p>Utiliza la sección <a href = "#estado">Estado del pedido</a> e introduce tu código de seguimiento.</p>
+                </details>
+                <details class = "faq-items">
+                    <summary>¿Qué metodos de pago aceptan?</summary>
+                    <p>Consulta la sección <a href = "#pagos">Métodos de pago</a> para conocer todas las opciones disponibles.</p>
+                </details>
+            </section>
+        `],
+        contacto: ['Contacto', () => `
+            <section class = "contacto-hero">
+                <div class = "contacto-hero_contenido">
+                    <span class = "badge-contacto">Estamos para ayudarte</span>
+                    <h2>Ponte en contacto con nosotros</h2>
+                    <p>¿Tienes alguna duda, comentario o proyecto en mente? Nuestro equipo estará encantado de escucharte.</p>
+                </div>
+            </section>
+            <section class = "contacto-grid">
+                <article class = "contacto-card">
+                    <span>☎</span>
+                    <h3>Atención al cliente</h3>
+                    <p>Resolvemos dudas sobre productos, pedidos y servicios.</p>
+                </article>
+                <article class = "contacto-card">
+                    <span>✉</span>
+                    <h3>Correo electrónico</h3>
+                    <p>Escríbenos y nos pondremos en contacto contigo.</p>
+                </article>
+                <article class = "contacto-card">
+                    <h3>Ubicación</h3>
+                    <p>Información sobre entregas y cobertura.</p>
+                </article>
+            </section>
+            <section class = "contacto-formulario">
+                <h3>Envíanos un mensaje</h3>
+                <p>Completa el formulario y nos pondremos en contacto contigo.</p>
+                ${formulario('contacto', 'Escribe aqui tu mensaje...')}
+            </section>
+        `],
 };
 
 function mostrar(){
-    const [nombre, vista] = secciones [location.hash.slice(1)] || secciones.ayuda;
+    const[nombre, vista] = 
+        secciones[location.hash.slice(1)]
+        || secciones.ayuda;
+
     titulo.textContent = nombre;
+
     document.title = `${nombre} | Caoba`;
+
     contenido.innerHTML = vista();
+
+    animarTitulo();
+    animarTimeLine();
+
     const carrito = leer('carritoCaoba', {});
-    document.getElementById('contador-carrito').textContent = Object.values(carrito).reduce((a, b) => a + b, 0);
+    document.getElementById('contador-carrito').textContent = 
+        Object.values(carrito).reduce((a, b) => a + b, 0);
 }
 
 contenido.addEventListener('click', (e) => {
-    const {agregar, confirmar, salir} = e.target.dataset;
-    if (agregar){
-        const carrito = leer('carritoCaoba', {});
-        carrito[agregar] = (carrito [agregar] || 0) + 1;
-        guardar( 'carritoCaoba', carrito);
+    const {agregar, confirmar, salir, eliminar, restaurar} = e.target.dataset;
+    if(agregar){
+        const carrito = leer ('carritoCaoba', {});
+        carrito[agregar] = (carrito[agregar] || 0) + 1;
+        guardar('carritoCaoba', carrito);
     } else if (confirmar){
         const usuario = leer('sesionCaoba', null);
-        if (!usuario) { location.hash = 'perfil'; return;}
-        const pedidos = leer ('pedidosCaoba', []);
-        pedidos.push({ id: pedidos.length + 1, usuario: usuario.correo, total: Number(confirmar), fecha: new Date().toLocaleDateString('es-MX')});
-        guardar('pedidosCaoba', pedidos);
+        if(!usuario){location.hash = 'perfil'; return;}
+        const carrito = leer ('carritoCaoba', {});
+        const items = productos.filter((x) => carrito[x.id])
+            .map((x) => ({ id: x.id, nombre: x.nombre, precio: x.precio, cantidad: carrito[x.id]}));
+        if(!items.length) return;
+        const pedidos = leer('pedidosCaoba', []);
+        const pedido = {
+            id: pedido.length + 1,
+            codigo: crearCodigo(pedidos),
+            usuario: usuario.correo,
+            items,
+            total: items.reduce((s, x) => s + x.precio * x.cantidad, 0),
+            fecha: new Date().toLocaleDateString('es-MX'),
+            estado: ESTADOS[0],
+        };
+        guardar('pedidosCaoba', [...pedidos, pedido]);
         guardar('carritoCaoba', {});
+        aviso = `<p class = "aviso>¡Pedido registrado! Tu código de seguimiento es <strogn>${pedido.codigo}</strong>. Guárdalo para consultarlo en <a href="#estado">Estado del pedido</a>.</p>`;
     } else if (salir !== undefined){
         localStorage.removeItem('sesionCaoba');
+    } else if (eliminar){
+        if(!confirm('¿Eliminar este producto?')) return;
+        productos = productos.filter((x) => x.id !== Number(eliminar));
+        guardarCatalogo(productos);
+    }else if (restaurar !== undefined) {
+        if(!confirm('¿Borrar tus cambios y volver al catálogo original?')) return;
+        localStorage.removeItem(CLAVE_CATALOGO);
+        location.reload();
+        return;
     } else return;
-    mostrar ();
+    mostrar();
 });
 
-contenido.addEventListener('submit', async (e) => {
+contenido.addEventListener('submit', async (e) =>{
     e.preventDefault();
     const tipo = e.target.dataset.form;
+    if ( tipo === 'producto') {await guardarProducto(e.target); return;}
+    if ( tipo === 'seguimiento'){
+        consulta = new FormData(e.target).get('codigo').trim().toUpperCase();
+        mostrar();
+        return;
+    }
     const datos = Object.fromEntries(new FormData(e.target));
-    if( tipo === 'registr' || tipo === 'entregar'){
-        const usuarios = leet('usuariosCaoba', []);
+    if ( tipo === 'registro' || tipo === 'entrar'){
+        const usuarios = leer('usuariosCaoba', []);
         const clave = await cifrar(datos.clave);
         let usuario = usuarios.find((u) => u.correo === datos.correo);
-        if (tipo === 'registro'){
-            if (usuario) return alert ('Ese correo ya está registrado.');
+        if(tipo === 'registro'){
+            if(usuario) return alert('Ese correo ya está registrado.');
             usuario = {nombre: datos.nombre, correo: datos.correo, clave};
             guardar('usuarioCaoba', [...usuarios, usuario]);
-        } else if (usuario?.clave !== clave){
-            return alert('Correo o contraseña incorrectos.');
+        }else if(usuario?.clave !== clave){
+            return alert('Correo o constraseña incorrectos.');
         }
         guardar('sesionCaoba', {nombre: usuario.nombre, correo: usuario.correo});
         mostrar();
-    }else {
-        guardar('mensajesCaoba', [...leer('mensajesCaoba', []), {tipo, ...datos}]);
+    } else{
+        guardar('mensajeCaoba', [...leer('mensajeCaoba', []), {tipo, ...datos}]);
         e.target.reset();
-        alert('Mensaje guardado');
+        alert('Mensaje guardado en este navegador');
     }
+});
+
+contenido.addEventListener('change', (e) => {
+    const codigo = e.target.dataset.pedido;
+    if(!codigo) return;
+    const pedidos = leer('pedidosCaoba', []);
+    const pedido = pedido.find((x) => x.codigo === codigo);
+    if(pedido) pedido.estado = e.target.value;
+    guardar('pedidosCaoba', pedidos);
 });
 
 window.addEventListener('hashchange', mostrar);
 
-fetch('../data/productos.json')
-    .then((r) => r.json())
-    .then((datos) => {
-        productos = datos.map((p) => ({
-            ...p,
-            modelo: p.modelo ? `../${p.modelo.replace(/^\.?\//, '')}` : p.modelo,
-            imagen: p.imagen ? `../${p.imagen.replace(/^\.?\//, '')}` : p.imagen
-        }));
-    })
+obtenerProductos(BASE)
+    .then((datos) => {productos = datos;})
     .catch(console.error)
     .finally(mostrar);
