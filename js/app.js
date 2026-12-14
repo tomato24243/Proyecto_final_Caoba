@@ -71,10 +71,15 @@ async function cargarTasa(){
         if(!respuesta.ok) throw new Error('Repuesta' + respuesta.status);
         const datos = await respuesta.json();
         tasaUSD = datos.rate;
+        avisoTasa(`Precios en dolares calculados con el tipo de cambio de Frankfurter: 1 MXN = ${tasaUSD.toFixed(4)} USD.`);
         localStorage.setItem('tasaUSD', JSON.stringify(tasaUSD)); //Uso de una API ᓚᘏᗢ
     }catch(error){
         console.error(error);
         tasaUSD = JSON.parse(localStorage.getItem('tasaUSD'));
+        avisoTasa(tasaUSD
+            ? 'No se pudo actualizar el tipo de cambio. Se muestra el ultimo valor guardado.'
+            : 'No se pudo consultar el tipo de cambio. Los precios se muestran solo en pesos'
+        );
     }
     pintarDolares();
 }
@@ -85,6 +90,18 @@ function pintarDolares(){
         tarjetas.get(p.id).querySelector('.producto-usd').textContent = 
             ` ≈ ${dolares.format(p.precio * tasaUSD)} USD`;
     })
+}
+
+function avisoTasa(texto){
+    let nota = document.getElementById('aviso-tasa');
+    if(!nota){
+        nota = document.createElement('p');
+        nota.id = 'aviso-tasa';
+        nota.className = 'aviso-tasa';
+        document.querySelector('.catalogo-header').after(nota);
+    }
+
+    nota.textContent = texto;
 }
 
 function actualizarCatalogo(){

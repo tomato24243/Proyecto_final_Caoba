@@ -430,10 +430,91 @@ button:hover{
     color: var(--caoba);
 }
 
+
+.aviso-tasa{
+    font-size: .8rem;
+    color: var(--gris);
+    margin-bottom: 12px;
+}
+
+img, model-viewer{
+    max-width: 100%;
+}
+
+@media (max-width: 1024px){
+    .contenido-principal{
+        grid-template-columns: 200px 1fr; gap: 16px; 
+    }
+    .barra-principal, .menu-categorias{
+        padding-left: 12px; padding-right: 12px; 
+    }
+    .productos-grid{
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    }
+}
+
 @media (max-width: 720px){
-    .barra-principal{ flex-wrap: wrap; gap: 10px;}
-    .acciones-usuario{margin-left: auto;}
-    .formulario-busqueda{order: 3; flex-basis: 100%;}
-    .contenido-principal{ grid-template-columns: 1fr;}
-    .productos-grid{ grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px;}
+    .logo{ 
+        font-size: 2.1rem;
+    }
+    .acciones-usuario{
+        gap: 14px; 
+        font-size: .9rem;
+    }
+
+    .contenido-principal{
+        grid-template-columns: 1fr; 
+        margin-top: 12px; 
+    }
+    .filtros{
+        padding: 14px; 
+    }
+    .filtros fieldset{
+        margin-bottom: 12px; 
+    }
+
+    .catalogo-header h1{
+        font-size: 1.8rem; 
+        width: 100%; 
+    }
+
+    .productos-grid{
+        grid-template-columns: repeat(2, minmax(0, 1fr)); 
+        gap: 10px; 
+    }
+    .producto model-viewer, .producto img{
+        height: 170px; 
+    }
+    .producto-info{
+        padding: 10px; 
+    }
+    .producto-precio{
+        font-size: 1.2rem;
+    }
+    .producto-descripcion{
+        display: none;
+    }
+    .selector span{
+        display: none;
+    }
+    .selector{
+        justify-content: space-between;
+    }
+    .selector button{
+        width: 44px;
+    }
+
+    button{
+        min-height: 44px;
+    }
+    .ventana-carrito{
+        width: 94vw;
+        padding: 14px;
+    }
+}
+
+@media (max-width: 380px){
+    .productos-grid{
+        grid-template-columns: 1fr;
+    }
 }

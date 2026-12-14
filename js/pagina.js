@@ -22,6 +22,62 @@ const guardar = (clave, valor) => localStorage.setItem(clave, JSON.stringify(val
 
 const seguro = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&' : '&amp;', '<': '&lt;', '>' : '&gt', '%""' : '&quot;'} [c]));
 
+//ᐠ｡ꞈ｡ᐟ\ JS para validaciones
+const REGLAS = {
+    nombre : (v) => (/^[A-Za-zÁÉÍÓÚÑáéíóúñ']{2, 40}$/.test(v.trim())? '' : 'Usa solo letras (mínimo 2).'),
+    correo : (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? '' : 'Escribe un correo valido, como nombre@correo.com'),
+    clave: (v) => {
+        if(v.length < 6) return 'Mínimo 6 carácteres.';
+        if(!/[A-Z]/.test(v)) return 'Incluye al menos una mayuscula.';
+        if(!/[a-z]/.test(v)) return 'Incluye al menos una letra minúscula.';
+        if(!/\d/.test(v)) return 'Inlcuye al menos un número.';
+        return '';
+    },
+    mensaje: (v) => (v.trim().length >= 10 ? '' : 'Escribe al menos 10 carácteres'),
+};
+
+const CAMPOS = {
+    registro : ['nombre', 'correo', 'clave'],
+    entrar: ['correo'],
+    contacto : ['nombre', 'correo', 'mensaje'],
+    trabaja: ['nombre', 'correo', 'mensaje'],
+};
+
+function validar(tipo, datos){
+    const errores = {};
+    (CAMPOS[tipo] || []).forEach((campo) =>{
+        const mensaje = REGLAS[campo](datos[campo] ?? '');
+        if(mensaje) errores[campo] = mensaje;
+    });
+    if ( tipo === 'producto'){
+        if((datos.nombre ?? '').trim().length < 3) errores.nombre = 'El nombre debe tener al menos 3 carácteres';
+        if(!(Number(datos.precio) > 0)) errores.precio = 'El precio debe ser mayor que 0.';
+        const v = datos.vendidos;
+        if( v !== '' && v !== undefined && (!Number.isInteger(Number(v)) || Number(v) <0)) {
+            errores.vendidos = 'Escribe un número entero (0 o más=).';
+        }
+    }
+    return errores;
+}
+
+function mostrarErrores(form, errores){
+    form.querySelectorAll('.error-campo').forEach((x) => x.remove());
+    form.querySelectorAll('.invalido').forEach((x) => x.classList.remove('invalido'));
+    Object.entries(errores).forEach(([campo, mensaje]) => {
+        const input = form.elements[campo];
+        if (!input) return;
+        input.classList.add('invalido');
+        input.insertAdjacentHTML('afterend', '<small class = "error-campo">${mensaje}</small>');
+    });
+    form.querySelector('.invalido')?.focus();
+    return Object.keys(errores).length === 0;
+}
+
+function mensajeOk(form, texto){
+    form.querySelector('.ok-form')?.remove();
+    form.insertAdjacentHTML('beforeend', `<p class = "ok-form">${texto}</p>`);
+}
+
 //ᓚᘏᗢ Las vistas con productos ᓚᘏᗢ
 
 function rejilla(lista){
@@ -262,6 +318,7 @@ function vistaAdmin() {
             <p>Hay ${productos.length} productos. Los cambios solo son visibles en este explorador.</p>
             <button type="button" class="secundario" data-restaurar>Restaurar catálogo original</button>
         </section>
+        <section id = "estadisticas" class = "admin-seccion">${estadisticas()}</section>
         <section class="admin-seccion">${pedidosAdmin()}</section>
         <section class="admin-seccion">
             <h2>Productos</h2>
@@ -310,6 +367,38 @@ async function guardarProducto(form){
     catch { return alert ('El almacenamiento del localStorage llego al limite, error.'); }
     productos = lista;
     mostrar();
+}
+
+function estadisticas() {
+    const pedidos = leer('pedidosCaoba', []).filter((x) => x.codigo);
+    const total = pedidos.reduce((suma, x) => suma + x.total, 0);
+    const pendientes = pedidos.filter((x) => x.estado !== 'Entregado').length;
+    const promedio = productos.length
+        ? productos.reduce((suma, x) => suma + x.precio, 0) / productos.length : 0;
+    const top = [...productos].sort((a, b) => (b.vendidos || 0) - (a.vendidos || 0))[0];
+
+    const datos = [
+        ['Productos: ', productos.length],
+        ['En oferta: ', productos.filter((x) => x.oferta).length],
+        ['Precio promedio: ', pesos.format(promedio)],
+        ['Pedidos: ', pedidos.length],
+        ['Pendientes de entrega: ', pendientes],
+        ['Total en pedidos: ', pesos.format(total)],
+        ['Clientes registrados: ', leer('usuariosCaoba', []).length],
+        ['Más vendido: ', top?.vendidos ? seguro(top.nombre) : '—'],
+    ];
+
+    const cuentas = CATEGORIAS.map((c) => [c, productos.filter((x) => x.categoria === c).length]);
+    const maximo = Math.max(1, ...cuentas.map(([, n]) => n));
+    const barras = cuentas.map(([c, n]) => `
+        <li><span>${c}</span>
+            <div class="barra"><div style="width:${(n / maximo) * 100}%"></div></div>
+            <strong>${n}</strong></li>`).join('');
+
+    return `<h2>Resumen</h2>
+        <div class="stats">${datos.map(([t, v]) => `<div class="stat"><span>${t}</span><strong>${v}</strong></div>`).join('')}</div>
+        <h3>Productos por categoría</h3>
+        <ul class="barras">${barras}</ul>`;
 }
 
 //ᓚᘏᗢ Sección del perfil ᓚᘏᗢ
@@ -811,32 +900,43 @@ contenido.addEventListener('click', (e) => {
 
 contenido.addEventListener('submit', async (e) =>{
     e.preventDefault();
-    const tipo = e.target.dataset.form;
-    if ( tipo === 'producto') {await guardarProducto(e.target); return;}
-    if ( tipo === 'seguimiento'){
-        consulta = new FormData(e.target).get('codigo').trim().toUpperCase();
+    const form = e.target;
+    const tipo = form.dataset.form;
+
+    if (tipo === 'seguimiento'){
+        consulta = new FormData(form).get('codigo').trim().toUpperCase();
         mostrar();
         return;
     }
-    const datos = Object.fromEntries(new FormData(e.target));
-    if ( tipo === 'registro' || tipo === 'entrar'){
+
+    const datos = Object.fromEntries(new FormData(form));
+    if(!mostrarErrores(form, validar(tipo, datos))) return;
+
+    if (tipo === 'registro' || tipo === 'entrar'){
         const usuarios = leer('usuariosCaoba', []);
         const clave = await cifrar(datos.clave);
         let usuario = usuarios.find((u) => u.correo === datos.correo);
         if(tipo === 'registro'){
-            if(usuario) return alert('Ese correo ya está registrado.');
-            usuario = {nombre: datos.nombre, correo: datos.correo, clave};
-            guardar('usuariosCaoba', [...usuarios, usuario]);
+            if(usuario ) return mostrarErrores(form, {correo: 'Este correo ya esta registrado.'});
+            usuario = { nombre: datos.nombre, correo: datos.correo, clave};
+            guardar('usuariosCaoba', [...usuarios. usuarios]);
         }else if(usuario?.clave !== clave){
-            return alert('Correo o constraseña incorrectos.');
+            return mostrarErrores(form, {clave: 'Correo o contraseña incorrectos.'});
         }
-        guardar('sesionCaoba', {nombre: usuario.nombre, correo: usuario.correo});
+        guardar('sesionCaoba', { nombre: usuario.nombre, correo: usuario.correo});
         mostrar();
-    } else{
+    } else {
         guardar('mensajeCaoba', [...leer('mensajeCaoba', []), {tipo, ...datos}]);
-        e.target.reset();
-        alert('Mensaje guardado en este navegador');
+        form.reset();
+        mensajeOk(form, '¡Mensaje enviado! Gracias por escribirnos.');
     }
+});
+
+contenido.addEventListener('input', (e) =>{
+    if(!e.target.classList?.contains('invalido')) return;
+    e.target.classList.remove('invalido');
+    const siguiente = e.target.nextElementSibling;
+    if(siguiente?.classList.contains('error-campo')) siguiente.remove();
 });
 
 contenido.addEventListener('change', (e) => {
@@ -846,6 +946,7 @@ contenido.addEventListener('change', (e) => {
     const pedido = pedidos.find((x) => x.codigo === codigo);
     if(pedido) pedido.estado = e.target.value;
     guardar('pedidosCaoba', pedidos);
+    document.getElementById('estadisticas').innerHTML = estadisticas ();
 });
 
 window.addEventListener('hashchange', () => {mostrar(); window.scrollTo(0, 0);});
