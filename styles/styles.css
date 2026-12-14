@@ -511,6 +511,25 @@ img, model-viewer{
         width: 94vw;
         padding: 14px;
     }
+    .barra-principal{
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .acciones-usuario{
+        margin-left: auto;
+    }
+    .formulario-busqueda{
+        order: 3;
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+    .contenido-principal > *{
+        min-width: 0;
+    }
+    .menu-categorias{
+        max-width: 100%;
+        flex-wrap: wrap;
+    }
 }
 
 @media (max-width: 380px){
